@@ -1,0 +1,2021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glow &amp; Grace — Botanical Beauty Store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF2E6',
+            blush: '#FADBE1',
+            terracotta: '#CA8E7C',
+            studio: '#EFE9DE',
+            ink: '#221512',
+            espresso: '#3C1D14',
+            rosegold: '#D89E8B'
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #FAF2E6;
+      color: #221512;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .editorial-link {
+      display: inline-block;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #221512;
+      font-weight: 400;
+      font-size: 1.05rem;
+      line-height: 1.3;
+      text-align: left;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .editorial-link:hover { opacity: 0.65; transform: translateX(3px); }
+    .product-studio-box {
+      background-color: #EFE9DE;
+      transition: background-color 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .product-card:hover .product-studio-box { background-color: #E7DFD1; }
+    .product-card img { transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    .product-card:hover img { transform: scale(1.04); }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-transition { animation: fadeIn 0.3s ease forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-blush selection:text-ink">
+
+  <!-- ==================== GLOBAL NAVIGATION HEADER ==================== -->
+  <header id="main-header" class="sticky top-0 z-40 transition-colors duration-300 bg-cream/95 backdrop-blur-xs border-b border-ink/10">
+    <div class="max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-14 h-20 flex items-center justify-between">
+      <!-- Website Logo and Branding -->
+      <button onclick="navigateTo('home')" class="flex items-center space-x-2.5 text-left focus:outline-none group">
+        <span class="w-8 h-8 rounded-full bg-blush border border-ink/20 flex items-center justify-center font-serif italic text-base text-ink group-hover:bg-ink group-hover:text-cream transition-colors">
+          G
+        </span>
+        <span class="text-xl sm:text-2xl tracking-[-0.02em] font-normal text-ink">
+          Glow <span class="mx-0.5 font-light">&amp;</span> Grace
+        </span>
+      </button>
+
+      <!-- Desktop Navigation Menu -->
+      <nav class="hidden md:flex items-center space-x-9 text-sm tracking-wide text-ink">
+        <button onclick="navigateTo('home')" id="nav-home" class="hover:opacity-65 transition-opacity py-1 border-b border-transparent">Home</button>
+        <button onclick="navigateTo('shop')" id="nav-shop" class="hover:opacity-65 transition-opacity py-1 border-b border-transparent">Shop</button>
+        <button onclick="navigateTo('learn')" id="nav-learn" class="hover:opacity-65 transition-opacity py-1 border-b border-transparent">Learn</button>
+        <button onclick="navigateTo('journal')" id="nav-journal" class="hover:opacity-65 transition-opacity py-1 border-b border-transparent">Journal</button>
+        <button onclick="navigateTo('orders')" id="nav-orders" class="hover:opacity-65 transition-opacity py-1 border-b border-transparent">Orders</button>
+      </nav>
+
+      <!-- Right Utility Actions -->
+      <div class="hidden md:flex items-center space-x-6 text-sm text-ink">
+        <div id="auth-nav-slot">
+          <button onclick="openLoginModal()" class="hover:opacity-65 transition-opacity">Login</button>
+        </div>
+
+        <!-- Shopping Cart Icon + Dynamic Item Counter -->
+        <button onclick="navigateTo('cart')" class="relative flex items-center space-x-1.5 bg-blush/70 hover:bg-blush px-3.5 py-2 rounded-full transition-colors" aria-label="Shopping Cart">
+          <svg class="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span class="text-xs font-medium">Cart</span>
+          <span id="cart-badge" class="text-xs font-semibold bg-ink text-cream px-1.5 py-0.2 rounded-full">0</span>
+        </button>
+      </div>
+
+      <!-- Mobile Cart & Menu Toggle -->
+      <div class="flex items-center space-x-4 md:hidden">
+        <button onclick="navigateTo('cart')" class="relative flex items-center space-x-1 bg-blush/80 px-3 py-1.5 rounded-full text-ink" aria-label="Shopping Cart">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span id="cart-badge-mobile" class="text-xs font-semibold">0</span>
+        </button>
+
+        <button onclick="toggleMobileMenu()" class="text-ink p-1 focus:outline-none" aria-label="Toggle Menu">
+          <svg id="menu-icon-open" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <line x1="3" y1="7" x2="21" y2="7"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="17" x2="21" y2="17"></line>
+          </svg>
+          <svg id="menu-icon-close" class="w-6 h-6 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden md:hidden bg-cream border-b border-ink/10 px-6 py-6 space-y-3">
+      <button onclick="navigateTo('home'); toggleMobileMenu()" class="block w-full text-left text-base py-1">Home</button>
+      <button onclick="navigateTo('shop'); toggleMobileMenu()" class="block w-full text-left text-base py-1">Shop</button>
+      <button onclick="navigateTo('learn'); toggleMobileMenu()" class="block w-full text-left text-base py-1">Learn</button>
+      <button onclick="navigateTo('journal'); toggleMobileMenu()" class="block w-full text-left text-base py-1">Journal</button>
+      <button onclick="navigateTo('orders'); toggleMobileMenu()" class="block w-full text-left text-base py-1">Orders</button>
+      <div class="pt-3 border-t border-ink/10">
+        <button id="mobile-auth-btn" onclick="openLoginModal(); toggleMobileMenu()" class="text-sm underline underline-offset-4">Account Login</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN DYNAMIC VIEWPORT ==================== -->
+  <main id="app-root" class="flex-grow"></main>
+
+  <!-- ==================== GLOBAL EDITORIAL FOOTER ==================== -->
+  <footer id="footer-social" class="bg-cream border-t border-ink/10 pt-14 pb-16 px-5 sm:px-10 lg:px-14">
+    <div class="max-w-[1440px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-10">
+      <div class="md:col-span-5">
+        <p class="font-serif text-2xl text-ink mb-2">Glow &amp; Grace Beauty Store</p>
+        <p class="text-xs sm:text-sm text-ink/75 mb-5">
+          Sign up with your email address to receive botanical skincare news and updates.
+        </p>
+        <form onsubmit="handleNewsletterSubmit(event)" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 max-w-md">
+          <input
+            type="email"
+            id="newsletter-email"
+            required
+            placeholder="Email Address"
+            class="w-full bg-white px-4 py-3 text-sm text-ink placeholder:text-ink/40 border border-ink/20 focus:border-ink focus:outline-none"
+          />
+          <button type="submit" class="px-6 py-3 border border-ink text-sm text-ink hover:bg-ink hover:text-cream transition-colors shrink-0">
+            Sign Up
+          </button>
+        </form>
+      </div>
+
+      <div class="md:col-span-3 md:col-start-7 flex flex-col space-y-2 text-sm">
+        <span class="text-xs uppercase tracking-widest text-ink/50 mb-1">Explore</span>
+        <button onclick="navigateTo('home')" class="text-left hover:opacity-65 w-fit">Home</button>
+        <button onclick="navigateTo('shop')" class="text-left hover:opacity-65 w-fit">Shop Catalogue</button>
+        <button onclick="navigateTo('learn')" class="text-left hover:opacity-65 w-fit">Our Philosophy</button>
+        <button onclick="navigateTo('journal')" class="text-left hover:opacity-65 w-fit">Journal</button>
+        <button onclick="navigateTo('orders')" class="text-left hover:opacity-65 w-fit">Order History</button>
+      </div>
+
+      <div class="md:col-span-3 flex flex-col space-y-2 text-sm">
+        <span class="text-xs uppercase tracking-widest text-ink/50 mb-1">Customer Care</span>
+        <button onclick="showToast('Contact Glow & Grace at care@glowandgrace.com')" class="text-left hover:opacity-65 w-fit">care@glowandgrace.com</button>
+        <button onclick="showToast('Free standard shipping on orders over $60.')" class="text-left hover:opacity-65 w-fit">Shipping &amp; Returns</button>
+        <button onclick="showToast('Cruelty-free & dermatologist tested formulations.')" class="text-left hover:opacity-65 w-fit">Ingredient Standards</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== 7. CUSTOMER REGISTRATION & LOGIN MODAL ==================== -->
+  <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/45 backdrop-blur-xs p-4" onclick="closeLoginModal(event)">
+    <div class="bg-cream max-w-md w-full p-8 sm:p-10 shadow-2xl relative" onclick="event.stopPropagation()">
+      <button onclick="closeLoginModal()" class="absolute top-4 right-4 text-xl text-ink hover:opacity-65" aria-label="Close">&times;</button>
+
+      <!-- Mode Tabs -->
+      <div class="flex space-x-6 border-b border-ink/15 pb-3 mb-6 text-sm">
+        <button id="auth-tab-login" onclick="switchAuthMode('login')" class="font-semibold text-ink border-b-2 border-ink pb-3 -mb-[13px]">
+          Sign In
+        </button>
+        <button id="auth-tab-register" onclick="switchAuthMode('register')" class="text-ink/60 hover:text-ink pb-3 -mb-[13px]">
+          Create Account
+        </button>
+      </div>
+
+      <!-- Sign In Form -->
+      <form id="login-form" onsubmit="handleLoginSubmit(event)" novalidate class="space-y-4">
+        <p class="text-xs text-ink/70 mb-3">Sign in to manage your Glow &amp; Grace skincare rituals and orders.</p>
+        <div>
+          <label for="login-email" class="block text-xs uppercase tracking-wider text-ink/70 mb-1.5">Email Address</label>
+          <input type="email" id="login-email" required placeholder="you@example.com" class="w-full bg-white px-4 py-3 text-sm border border-ink/20 focus:border-ink focus:outline-none" />
+        </div>
+        <div>
+          <label for="login-password" class="block text-xs uppercase tracking-wider text-ink/70 mb-1.5">Password</label>
+          <div class="relative">
+            <input type="password" id="login-password" required placeholder="Enter your password" class="w-full bg-white pl-4 pr-16 py-3 text-sm border border-ink/20 focus:border-ink focus:outline-none" />
+            <button
+              type="button"
+              onclick="togglePasswordVisibility('login-password', this)"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-ink/65 hover:text-ink px-1.5 py-1"
+              aria-label="Toggle password visibility"
+            >
+              Show
+            </button>
+          </div>
+        </div>
+
+        <div id="auth-error-msg" class="hidden bg-red-50 border border-red-300 text-red-800 text-xs px-3.5 py-2.5"></div>
+
+        <button type="submit" id="login-submit-btn" class="w-full bg-ink text-cream py-3.5 text-sm tracking-wide hover:bg-espresso transition-colors mt-2">
+          Sign In
+        </button>
+      </form>
+
+      <!-- Create Account Form -->
+      <form id="register-form" onsubmit="handleRegisterSubmit(event)" novalidate class="space-y-4 hidden">
+        <p class="text-xs text-ink/70 mb-3">Create a Glow &amp; Grace customer account to save orders and speed up checkout.</p>
+        <div>
+          <label for="reg-name" class="block text-xs uppercase tracking-wider text-ink/70 mb-1.5">Full Name</label>
+          <input type="text" id="reg-name" required placeholder="e.g., Tariro Moyo" class="w-full bg-white px-4 py-3 text-sm border border-ink/20 focus:border-ink focus:outline-none" />
+        </div>
+        <div>
+          <label for="reg-email" class="block text-xs uppercase tracking-wider text-ink/70 mb-1.5">Email Address</label>
+          <input type="email" id="reg-email" required placeholder="you@example.com" class="w-full bg-white px-4 py-3 text-sm border border-ink/20 focus:border-ink focus:outline-none" />
+        </div>
+        <div>
+          <label for="reg-password" class="block text-xs uppercase tracking-wider text-ink/70 mb-1.5">Password (min. 6 characters)</label>
+          <div class="relative">
+            <input type="password" id="reg-password" required placeholder="Create a secure password" class="w-full bg-white pl-4 pr-16 py-3 text-sm border border-ink/20 focus:border-ink focus:outline-none" />
+            <button
+              type="button"
+              onclick="togglePasswordVisibility('reg-password', this)"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-ink/65 hover:text-ink px-1.5 py-1"
+              aria-label="Toggle password visibility"
+            >
+              Show
+            </button>
+          </div>
+        </div>
+
+        <div id="reg-error-msg" class="hidden bg-red-50 border border-red-300 text-red-800 text-xs px-3.5 py-2.5"></div>
+
+        <button type="submit" id="reg-submit-btn" class="w-full bg-ink text-cream py-3.5 text-sm tracking-wide hover:bg-espresso transition-colors mt-2">
+          Create Account
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 9. PAYMENT CONFIRMATION RECEIPT MODAL ==================== -->
+  <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/45 backdrop-blur-xs p-4" onclick="closeCheckoutModal(event)">
+    <div class="bg-cream max-w-lg w-full p-8 sm:p-10 shadow-2xl relative" onclick="event.stopPropagation()">
+      <div class="w-12 h-12 rounded-full bg-emerald-900/15 mx-auto flex items-center justify-center mb-4 text-emerald-900 text-xl font-bold">&#10003;</div>
+      <p class="text-center text-xs uppercase tracking-[0.2em] text-emerald-900 font-medium mb-1">Payment Successful</p>
+      <h3 class="font-serif text-3xl text-ink text-center mb-4">Order &amp; Payment Confirmed</h3>
+
+      <div id="payment-receipt-details" class="bg-white border border-ink/15 p-5 mb-6 text-xs space-y-2.5">
+        <!-- Populated dynamically with Transaction ID, Order ID, Method, Customer & Total -->
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button onclick="viewOrdersAfterCheckout()" class="flex-1 border border-ink text-ink py-3 text-xs uppercase tracking-widest hover:bg-ink hover:text-cream transition-colors">
+          View Order History
+        </button>
+        <button onclick="completeOrderReset()" class="flex-1 bg-ink text-cream py-3 text-xs uppercase tracking-widest hover:bg-espresso transition-colors">
+          Continue Shopping
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 bg-ink text-cream text-xs sm:text-sm px-5 py-3.5 shadow-lg opacity-0 translate-y-4 pointer-events-none transition-all duration-300"></div>
+
+  <!-- ==================== APPLICATION DATA & LOGIC ==================== -->
+  <script>
+    const API_BASE_URL = 'http://localhost:3000';
+
+    const PRODUCT_META = {
+      'Body Wash': {
+        category: 'Body', featured: true, popularity: 98, rating: 4.9,
+        desc: 'A restorative botanical cleanser enriched with sea kelp, bergamot peel, and soothing oat amino acids that gently purifies without stripping essential lipids.',
+        specs: { 'Volume': '300 ml / 10.1 fl oz', 'Skin Type': 'All Skin Types, Sensitive', 'Key Actives': 'Sea Kelp Extract, Oat Amino Acids, Bergamot', 'pH Level': '5.1 (Barrier-Balanced)', 'Packaging': 'Recyclable Amber Apothecary Glass' },
+        gallery: ['/images/body-wash.jpg', 'https://images.unsplash.com/photo-1556228578-8c89e6adf883?auto=format&fit=crop&w=900&q=85', 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85'],
+        reviews: [
+          { author: 'Amara N.', rating: 5, date: '2 weeks ago', comment: 'Leaves skin feeling silky and hydrated right out of the shower. The subtle bergamot scent is calming.' },
+          { author: 'Tariro M.', rating: 5, date: '1 month ago', comment: 'Zero tightness even on dry winter skin. Worth every cent.' }
+        ]
+      },
+      'Body Lotion': {
+        category: 'Body', featured: true, popularity: 96, rating: 4.8,
+        desc: 'Lightweight daily hydration formulated with cold-pressed meadowfoam seed oil, raw shea butter, and plant-derived squalane for 24-hour softness.',
+        specs: { 'Volume': '200 ml / 6.7 fl oz', 'Skin Type': 'Normal to Dry', 'Key Actives': 'Meadowfoam Seed Oil, Squalane, Shea Butter', 'Finish': 'Fast-Absorbing Velvety Matte', 'Shelf Life': '12 Months After Opening' },
+        gallery: ['/images/body-lotion.jpg', 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=900&q=85', 'https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?auto=format&fit=crop&w=900&q=85'],
+        reviews: [
+          { author: 'Chiedza K.', rating: 5, date: '3 weeks ago', comment: 'Absorbs in seconds with no greasy residue so you can get dressed immediately.' }
+        ]
+      },
+      'Eye Creme': {
+        category: 'Face', featured: true, popularity: 95, rating: 4.9,
+        desc: 'Targeted multi-peptide and green-coffee caffeine eye treatment engineered to visibly brighten dark circles and firm delicate under-eye contours.',
+        specs: { 'Volume': '30 ml / 1.0 fl oz', 'Skin Type': 'All Skin Types', 'Key Actives': 'Tri-Peptide Complex, 2% Caffeine, Niacinamide', 'Testing': 'Ophthalmologist & Dermatologist Tested', 'Fragrance': '100% Fragrance-Free' },
+        gallery: ['/images/eye-creme.jpg', 'https://images.unsplash.com/photo-1596755389378-c31d21fd1273?auto=format&fit=crop&w=900&q=85', 'https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=900&q=85'],
+        reviews: [
+          { author: 'Rumbidzai T.', rating: 5, date: '1 week ago', comment: 'Noticeably depuffs tired mornings within ten minutes.' }
+        ]
+      },
+      'Hydrating Masque': {
+        category: 'Face', featured: false, popularity: 89, rating: 4.7,
+        desc: 'Concentrated moisture barrier stick infused with snow mushroom extract and bio-fermented hyaluronic acid for deep overnight replenishment.',
+        specs: { 'Net Weight': '60 g / 2.1 oz', 'Skin Type': 'Dehydrated & Combination', 'Key Actives': 'Tremella Snow Mushroom, Hyaluronic Acid', 'Application': 'No-Mess Twist Balm Stick', 'Origin': 'Formulated in Sweden' },
+        gallery: ['/images/hydrating-mask.jpg', 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85'],
+        reviews: [
+          { author: 'Nadia P.', rating: 5, date: '1 month ago', comment: 'So convenient for travel and post-flight hydration.' }
+        ]
+      },
+      'Face Masque': {
+        category: 'Face', featured: false, popularity: 94, rating: 4.9,
+        desc: 'Artisanal French pink clay and raw wildflower honey treatment that gently draws out congestion while replenishing essential skin lipids.',
+        specs: { 'Volume': '60 ml / 2.0 fl oz', 'Skin Type': 'Combination, Oily & Sensitive', 'Key Actives': 'French Kaolin Pink Clay, Raw Honey, Rosehip', 'Usage': '1–2 Times Weekly (10 mins)', 'Cruelty-Free': 'Leaping Bunny Certified' },
+        gallery: ['/images/face-mask.jpg', 'https://images.unsplash.com/photo-1596755389378-c31d21fd1273?auto=format&fit=crop&w=900&q=85'],
+        reviews: [
+          { author: 'Kudzai M.', rating: 5, date: '5 days ago', comment: 'Never dries hard or cracks like standard clay masks—skin glows right after rinsing.' }
+        ]
+      },
+      'Salt Soak': {
+        category: 'Body', featured: false, popularity: 87, rating: 4.8,
+        desc: 'Mineral-rich Himalayan pink salt and magnesium Epsom crystal bath infusion scented with wild lavender and eucalyptus leaf.',
+        specs: { 'Net Weight': '320 g / 11.3 oz', 'Key Minerals': 'Magnesium Sulfate, 84 Trace Minerals', 'Essential Oils': 'French Lavender, Eucalyptus Globulus', 'Servings': '6–8 Full Baths', 'Packaging': 'Refillable Frosted Jar' },
+        gallery: ['/images/salt.jpg', 'https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&w=900&q=85'],
+        reviews: []
+      },
+      'Aroma Candle': {
+        category: 'Home', featured: false, popularity: 91, rating: 4.9,
+        desc: 'Hand-poured coconut and soy wax candle in reusable frosted glass with grounding notes of Hinoki cypress, wild fig, and sea salt.',
+        specs: { 'Net Weight': '220 g / 7.7 oz', 'Wax Blend': '100% Coconut & Non-GMO Soy Wax', 'Burn Time': 'Approx. 55 Hours', 'Wick': 'Unbleached Braided Cotton', 'Scent Profile': 'Hinoki Wood, Green Fig, Sea Salt' },
+        gallery: ['/images/aroma-candle.jpg', 'https://images.unsplash.com/photo-1603006905003-be475563bc59?auto=format&fit=crop&w=900&q=85'],
+        reviews: []
+      },
+      'Facial Lifting Tool': {
+        category: 'Kits + Accessory', featured: false, popularity: 92, rating: 4.8,
+        desc: 'Hand-carved Nephrite jade gua sha sculpted to release facial tension, contour cheekbones, and support natural lymphatic drainage.',
+        specs: { 'Material': '100% Authentic Nephrite Jade Stone', 'Dimensions': '8.5 cm × 5.5 cm', 'Included': 'Organic Linen Travel Pouch', 'Care': 'Rinse with cool water & pat dry' },
+        gallery: ['/images/facial-lifting-tool.jpg', 'https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?auto=format&fit=crop&w=900&q=85'],
+        reviews: []
+      },
+      'Supplements': {
+        category: 'Supplements', featured: false, popularity: 90, rating: 4.7,
+        desc: 'Daily bioavailable skin nutrition complex featuring wild marine collagen peptides, astaxanthin, hyaluronic acid, and zinc.',
+        specs: { 'Supply': '60 Capsules (30-Day Supply)', 'Key Nutrients': 'Marine Collagen, Astaxanthin 4mg, Zinc 15mg', 'Dietary': 'Non-GMO, Gluten-Free, Sugar-Free', 'Dosage': '2 Capsules Daily with Water' },
+        gallery: ['/images/supplements.jpg', 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=900&q=85'],
+        reviews: []
+      }
+    };
+
+    const FALLBACK_PRODUCTS = [
+      { product_id: 1, product_name: 'Body Wash', category: 'Body', price: 28.00, stock: 34, unlimited_stock: 0, image: '/images/body-wash.jpg' },
+      { product_id: 2, product_name: 'Body Lotion', category: 'Body', price: 34.00, stock: 28, unlimited_stock: 0, image: '/images/body-lotion.jpg' },
+      { product_id: 3, product_name: 'Eye Creme', category: 'Face', price: 46.00, stock: 12, unlimited_stock: 0, image: '/images/eye-creme.jpg' },
+      { product_id: 4, product_name: 'Face Masque', category: 'Face', price: 38.00, stock: 4, unlimited_stock: 0, image: '/images/face-mask.jpg' },
+      { product_id: 5, product_name: 'Hydrating Masque', category: 'Face', price: 32.00, stock: 19, unlimited_stock: 0, image: '/images/hydrating-mask.jpg' },
+      { product_id: 6, product_name: 'Salt Soak', category: 'Body', price: 24.00, stock: -1, unlimited_stock: 1, image: '/images/salt.jpg' },
+      { product_id: 7, product_name: 'Aroma Candle', category: 'Home', price: 42.00, stock: 15, unlimited_stock: 0, image: '/images/aroma-candle.jpg' },
+      { product_id: 8, product_name: 'Facial Lifting Tool', category: 'Kits + Accessory', price: 36.00, stock: 0, unlimited_stock: 0, image: '/images/facial-lifting-tool.jpg' },
+      { product_id: 9, product_name: 'Supplements', category: 'Supplements', price: 52.00, stock: 22, unlimited_stock: 0, image: '/images/supplements.jpg' }
+    ];
+
+    let PRODUCTS = [];
+    let ORDERS = [];
+
+    let state = {
+      currentView: 'home',
+      selectedCategory: 'All',
+      priceRange: 'all',
+      minPrice: '',
+      maxPrice: '',
+      sortBy: 'popularity',
+      searchQuery: '',
+      showSuggestions: false,
+      activeProductId: null,
+      activeGalleryIndex: 0,
+      detailQty: 1,
+      paymentMethod: 'card', // 'card' | 'mobile_money'
+      isProcessingPayment: false,
+      cart: JSON.parse(localStorage.getItem('gg_cart') || '[]'),
+      user: JSON.parse(localStorage.getItem('gb_user') || 'null')
+    };
+
+    function inferCategory(name) {
+      const n = name.toLowerCase();
+      if (n.includes('hair') || n.includes('comb') || n.includes('brush')) return 'Hair';
+      if (n.includes('candle') || n.includes('pillow') || n.includes('sleep')) return 'Home';
+      if (n.includes('supplement')) return 'Supplements';
+      if (n.includes('tool') || n.includes('roller') || n.includes('tweezer') || n.includes('bag') || n.includes('razor') || n.includes('manicure')) return 'Kits + Accessory';
+      if (n.includes('eye') || n.includes('face') || n.includes('hydrating') || n.includes('lip') || n.includes('wipe') || n.includes('shave')) return 'Face';
+      return 'Body';
+    }
+
+    async function loadProductsFromBackend() {
+      let rows = [];
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/products`);
+        if (!res.ok) throw new Error('API request failed');
+        rows = await res.json();
+      } catch (err) {
+        console.warn('Using fallback catalog (server offline):', err);
+        rows = FALLBACK_PRODUCTS;
+      }
+
+      PRODUCTS = rows.map((row, index) => {
+        const name = row.product_name || row.name;
+        const meta = PRODUCT_META[name] || {};
+        const slug = name.toLowerCase().replace(/\s+/g, '-');
+        const primaryImg = row.image || row.image_url || `/images/${slug}.jpg`;
+
+        return {
+          id: row.product_id || row.id || (index + 1),
+          name: name,
+          sku: row.sku || `GG-00${index + 1}`,
+          price: Number(row.price),
+          stock: row.stock !== undefined ? Number(row.stock) : 25,
+          unlimited_stock: row.unlimited_stock === 1 || row.unlimited_stock === true || Number(row.stock) < 0,
+          category: row.category || meta.category || inferCategory(name),
+          featured: meta.featured ?? (index < 3),
+          popularity: meta.popularity || (85 - index),
+          rating: meta.rating || 4.8,
+          desc: row.description || meta.desc || 'Botanical formulation crafted in small batches for daily skin barrier restoration.',
+          specs: meta.specs || {
+            'Formulation': 'Botanical pH-Balanced Complex',
+            'Skin Type': 'Suitable for All Skin Types',
+            'Cruelty-Free': '100% Vegan & Cruelty-Free',
+            'SKU': row.sku || `GG-00${index + 1}`
+          },
+          gallery: meta.gallery || [
+            primaryImg,
+            'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85',
+            'https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?auto=format&fit=crop&w=900&q=85'
+          ],
+          reviews: meta.reviews ? [...meta.reviews] : [
+            { author: 'Tendai M.', rating: 5, date: '2 weeks ago', comment: 'Clean ingredients, fast absorption, and gentle on sensitive skin.' }
+          ]
+        };
+      });
+
+      updateAuthUI();
+      updateCartBadges();
+      updateHeaderTheme();
+      renderApp();
+    }
+
+    async function loadOrdersFromBackend() {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/orders`);
+        if (!res.ok) throw new Error('Failed to load orders');
+        ORDERS = await res.json();
+      } catch (err) {
+        ORDERS = [];
+      }
+      if (state.currentView === 'orders') renderApp();
+    }
+
+    function formatMoney(amount) {
+      return '$' + Number(amount).toFixed(2);
+    }
+
+    function getAvailabilityInfo(product) {
+      if (product.unlimited_stock || product.stock < 0) {
+        return { available: true, label: 'In Stock', badgeClass: 'bg-emerald-900/10 text-emerald-900 border-emerald-800/20' };
+      }
+      if (product.stock === 0) {
+        return { available: false, label: 'Out of Stock', badgeClass: 'bg-red-900/10 text-red-900 border-red-800/20' };
+      }
+      if (product.stock <= 5) {
+        return { available: true, label: `Low Stock (${product.stock} left)`, badgeClass: 'bg-amber-900/10 text-amber-900 border-amber-800/20' };
+      }
+      return { available: true, label: `In Stock (${product.stock})`, badgeClass: 'bg-emerald-900/10 text-emerald-900 border-emerald-800/20' };
+    }
+
+    function renderStars(rating) {
+      const full = Math.round(rating);
+      let stars = '';
+      for (let i = 1; i <= 5; i++) {
+        stars += i <= full ? '<span class="text-amber-700">&#9733;</span>' : '<span class="text-ink/25">&#9733;</span>';
+      }
+      return `<span class="tracking-tight text-sm">${stars}</span>`;
+    }
+
+    function saveCartState() {
+      localStorage.setItem('gg_cart', JSON.stringify(state.cart));
+      updateCartBadges();
+    }
+
+    function updateCartBadges() {
+      const totalItems = state.cart.reduce((sum, item) => sum + item.qty, 0);
+      const badgeDesktop = document.getElementById('cart-badge');
+      const badgeMobile = document.getElementById('cart-badge-mobile');
+      if (badgeDesktop) badgeDesktop.textContent = totalItems;
+      if (badgeMobile) badgeMobile.textContent = totalItems;
+    }
+
+    function addToCart(productId, qty = 1) {
+      const prod = PRODUCTS.find(p => p.id === productId);
+      if (!prod) return;
+      const avail = getAvailabilityInfo(prod);
+      if (!avail.available) {
+        showToast(`${prod.name} is currently out of stock.`);
+        return;
+      }
+
+      const existing = state.cart.find(item => item.productId === productId);
+      const newQty = (existing ? existing.qty : 0) + qty;
+      if (!prod.unlimited_stock && prod.stock >= 0 && newQty > prod.stock) {
+        showToast(`Only ${prod.stock} units available in stock.`);
+        return;
+      }
+
+      if (existing) {
+        existing.qty = newQty;
+      } else {
+        state.cart.push({ productId, qty });
+      }
+      saveCartState();
+      showToast(`Added ${qty} × ${prod.name} to your cart`);
+    }
+
+    function updateCartItemQty(productId, delta) {
+      const index = state.cart.findIndex(item => item.productId === productId);
+      if (index === -1) return;
+      const prod = PRODUCTS.find(p => p.id === productId);
+      const nextQty = state.cart[index].qty + delta;
+
+      if (nextQty <= 0) {
+        state.cart.splice(index, 1);
+      } else {
+        if (prod && !prod.unlimited_stock && prod.stock >= 0 && nextQty > prod.stock) {
+          showToast(`Maximum available stock (${prod.stock}) reached.`);
+          return;
+        }
+        state.cart[index].qty = nextQty;
+      }
+      saveCartState();
+      if (state.currentView === 'cart') renderApp();
+    }
+
+    function removeCartItem(productId) {
+      state.cart = state.cart.filter(item => item.productId !== productId);
+      saveCartState();
+      if (state.currentView === 'cart') renderApp();
+    }
+
+    function openProductDetail(productId) {
+      state.activeProductId = productId;
+      state.activeGalleryIndex = 0;
+      state.detailQty = 1;
+      state.currentView = 'product';
+      updateHeaderTheme();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectProductGalleryImage(index) {
+      state.activeGalleryIndex = index;
+      const mainImg = document.getElementById('detail-main-image');
+      const prod = PRODUCTS.find(p => p.id === state.activeProductId);
+      if (mainImg && prod && prod.gallery[index]) {
+        mainImg.src = prod.gallery[index];
+      }
+      document.querySelectorAll('.detail-thumb-btn').forEach((btn, idx) => {
+        if (idx === index) btn.classList.add('ring-2', 'ring-ink');
+        else btn.classList.remove('ring-2', 'ring-ink');
+      });
+    }
+
+    function adjustDetailQty(delta) {
+      const prod = PRODUCTS.find(p => p.id === state.activeProductId);
+      const maxQty = prod && !prod.unlimited_stock && prod.stock > 0 ? prod.stock : 99;
+      state.detailQty = Math.min(maxQty, Math.max(1, state.detailQty + delta));
+      const el = document.getElementById('detail-qty-value');
+      if (el) el.textContent = state.detailQty;
+    }
+
+    function submitProductReview(e) {
+      e.preventDefault();
+      const prod = PRODUCTS.find(p => p.id === state.activeProductId);
+      if (!prod) return;
+
+      const author = document.getElementById('review-author').value.trim();
+      const rating = Number(document.getElementById('review-rating').value);
+      const comment = document.getElementById('review-comment').value.trim();
+      if (!author || !comment) return;
+
+      prod.reviews.unshift({ author, rating, date: 'Just now', comment });
+      const avg = prod.reviews.reduce((sum, r) => sum + r.rating, 0) / prod.reviews.length;
+      prod.rating = Number(avg.toFixed(1));
+
+      showToast('Thank you! Your review has been published.');
+      renderApp();
+    }
+
+    // ==================== SEARCH, FILTERING & SORTING ====================
+    function getFilteredAndSortedProducts() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const minP = state.minPrice !== '' ? Number(state.minPrice) : null;
+      const maxP = state.maxPrice !== '' ? Number(state.maxPrice) : null;
+
+      const filtered = PRODUCTS.filter(p => {
+        const matchesCat = state.selectedCategory === 'All' || p.category === state.selectedCategory;
+        const matchesQuery = !q
+          || p.name.toLowerCase().includes(q)
+          || p.category.toLowerCase().includes(q)
+          || p.desc.toLowerCase().includes(q);
+
+        let matchesPresetPrice = true;
+        if (state.priceRange === 'under-25') matchesPresetPrice = p.price < 25;
+        else if (state.priceRange === '25-40') matchesPresetPrice = p.price >= 25 && p.price <= 40;
+        else if (state.priceRange === 'over-40') matchesPresetPrice = p.price > 40;
+
+        const matchesMin = minP === null || isNaN(minP) || p.price >= minP;
+        const matchesMax = maxP === null || isNaN(maxP) || p.price <= maxP;
+
+        return matchesCat && matchesQuery && matchesPresetPrice && matchesMin && matchesMax;
+      });
+
+      const sorted = [...filtered];
+      switch (state.sortBy) {
+        case 'price-asc': sorted.sort((a, b) => a.price - b.price); break;
+        case 'price-desc': sorted.sort((a, b) => b.price - a.price); break;
+        case 'newest': sorted.sort((a, b) => b.id - a.id); break;
+        case 'popularity':
+        default: sorted.sort((a, b) => b.popularity - a.popularity); break;
+      }
+      return sorted;
+    }
+
+    function getSearchSuggestions(query) {
+      const q = query.trim().toLowerCase();
+      if (!q) return ['Body Wash', 'Eye Creme', 'Face Masque', 'Supplements', 'Aroma Candle'];
+      const matches = PRODUCTS
+        .filter(p => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q))
+        .slice(0, 5)
+        .map(p => p.name);
+      return [...new Set(matches)];
+    }
+
+    function handleShopSearchInput(value) {
+      state.searchQuery = value;
+      state.showSuggestions = true;
+      updateShopResultsDOM();
+      updateSuggestionsDropdownDOM();
+    }
+
+    function applySearchSuggestion(term) {
+      state.searchQuery = term;
+      state.showSuggestions = false;
+      const input = document.getElementById('shop-search-input');
+      if (input) input.value = term;
+      updateShopResultsDOM();
+      updateSuggestionsDropdownDOM();
+    }
+
+    function hideSuggestionsDelayed() {
+      setTimeout(() => {
+        state.showSuggestions = false;
+        updateSuggestionsDropdownDOM();
+      }, 180);
+    }
+
+    function showSuggestionsNow() {
+      state.showSuggestions = true;
+      updateSuggestionsDropdownDOM();
+    }
+
+    function updateSuggestionsDropdownDOM() {
+      const box = document.getElementById('search-suggestions-box');
+      if (!box) return;
+      if (!state.showSuggestions) {
+        box.classList.add('hidden');
+        return;
+      }
+      const suggestions = getSearchSuggestions(state.searchQuery);
+      if (suggestions.length === 0) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="px-4 py-2 text-[11px] uppercase tracking-widest text-ink/50 border-b border-ink/10">
+          ${state.searchQuery.trim() ? 'Matching Suggestions' : 'Popular Searches'}
+        </div>
+        ${suggestions.map(item => `
+          <button
+            type="button"
+            onmousedown="applySearchSuggestion('${item.replace(/'/g, "\\'")}')"
+            class="w-full text-left px-4 py-2.5 text-sm text-ink hover:bg-blush/45 flex items-center justify-between transition-colors"
+          >
+            <span>${item}</span>
+            <span class="text-xs text-ink/40">&nearr;</span>
+          </button>
+        `).join('')}
+      `;
+    }
+
+    function setPriceRangePreset(range) {
+      state.priceRange = range;
+      state.minPrice = '';
+      state.maxPrice = '';
+      renderApp();
+    }
+
+    function handleCustomPriceChange() {
+      const minEl = document.getElementById('filter-min-price');
+      const maxEl = document.getElementById('filter-max-price');
+      state.priceRange = 'custom';
+      state.minPrice = minEl ? minEl.value : '';
+      state.maxPrice = maxEl ? maxEl.value : '';
+      updateShopResultsDOM();
+    }
+
+    function handleSortChange(value) {
+      state.sortBy = value;
+      updateShopResultsDOM();
+    }
+
+    function resetAllShopFilters() {
+      state.selectedCategory = 'All';
+      state.priceRange = 'all';
+      state.minPrice = '';
+      state.maxPrice = '';
+      state.sortBy = 'popularity';
+      state.searchQuery = '';
+      state.showSuggestions = false;
+      renderApp();
+    }
+
+    function updateShopResultsDOM() {
+      const grid = document.getElementById('shop-products-grid');
+      const countEl = document.getElementById('shop-results-count');
+      const clearBtn = document.getElementById('shop-search-clear');
+
+      if (clearBtn) clearBtn.classList.toggle('hidden', !state.searchQuery);
+      if (!grid) return;
+
+      const results = getFilteredAndSortedProducts();
+      if (countEl) {
+        countEl.textContent = `Showing ${results.length} ${results.length === 1 ? 'product' : 'products'}`;
+      }
+
+      if (results.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white border border-ink/15 p-12 text-center">
+            <p class="font-serif text-2xl text-ink mb-2">No products found</p>
+            <p class="text-sm text-ink/70 mb-6">
+              We couldn't find any items matching "${state.searchQuery || 'your selected filters'}". Try another keyword or reset filters.
+            </p>
+            <button onclick="resetAllShopFilters()" class="bg-ink text-cream px-6 py-3 text-xs uppercase tracking-widest hover:bg-espresso transition-colors">
+              Reset Search &amp; Filters
+            </button>
+          </div>
+        `;
+      } else {
+        grid.innerHTML = results.map(product => renderProductCard(product, false)).join('');
+      }
+    }
+
+    // ==================== 7. CUSTOMER REGISTRATION, LOGIN & PASSWORD VISIBILITY ====================
+    function togglePasswordVisibility(inputId, btnEl) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+        btnEl.textContent = 'Hide';
+      } else {
+        input.type = 'password';
+        btnEl.textContent = 'Show';
+      }
+    }
+
+    function isValidEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    function updateAuthUI() {
+      const slot = document.getElementById('auth-nav-slot');
+      const mobileBtn = document.getElementById('mobile-auth-btn');
+      if (state.user) {
+        const firstName = (state.user.full_name || state.user.email).split(' ')[0];
+        if (slot) {
+          slot.innerHTML = `
+            <div class="flex items-center space-x-3">
+              <span class="text-xs text-ink/75">Hi, <strong>${firstName}</strong></span>
+              <button onclick="logoutUser()" class="text-xs underline underline-offset-4 hover:opacity-65">Logout</button>
+            </div>
+          `;
+        }
+        if (mobileBtn) {
+          mobileBtn.textContent = `Logout (${firstName})`;
+          mobileBtn.onclick = () => { logoutUser(); toggleMobileMenu(); };
+        }
+      } else {
+        if (slot) slot.innerHTML = `<button onclick="openLoginModal()" class="hover:opacity-65 transition-opacity">Login</button>`;
+        if (mobileBtn) {
+          mobileBtn.textContent = 'Account Login';
+          mobileBtn.onclick = () => { openLoginModal(); toggleMobileMenu(); };
+        }
+      }
+    }
+
+    function logoutUser() {
+      state.user = null;
+      localStorage.removeItem('gb_user');
+      updateAuthUI();
+      showToast('You have been logged out.');
+      if (state.currentView === 'cart') renderApp();
+    }
+
+    function switchAuthMode(mode) {
+      const loginForm = document.getElementById('login-form');
+      const regForm = document.getElementById('register-form');
+      const tabLogin = document.getElementById('auth-tab-login');
+      const tabReg = document.getElementById('auth-tab-register');
+
+      document.getElementById('auth-error-msg').classList.add('hidden');
+      document.getElementById('reg-error-msg').classList.add('hidden');
+
+      if (mode === 'login') {
+        loginForm.classList.remove('hidden');
+        regForm.classList.add('hidden');
+        tabLogin.className = 'font-semibold text-ink border-b-2 border-ink pb-3 -mb-[13px]';
+        tabReg.className = 'text-ink/60 hover:text-ink pb-3 -mb-[13px]';
+      } else {
+        loginForm.classList.add('hidden');
+        regForm.classList.remove('hidden');
+        tabReg.className = 'font-semibold text-ink border-b-2 border-ink pb-3 -mb-[13px]';
+        tabLogin.className = 'text-ink/60 hover:text-ink pb-3 -mb-[13px]';
+      }
+    }
+
+    function openLoginModal() {
+      switchAuthMode('login');
+      const modal = document.getElementById('login-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeLoginModal(e) {
+      if (e && e.target !== e.currentTarget) return;
+      const modal = document.getElementById('login-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      const errEl = document.getElementById('auth-error-msg');
+      errEl.classList.add('hidden');
+
+      // Validate User Input
+      if (!email || !isValidEmail(email)) {
+        errEl.textContent = 'Please enter a valid email address.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (!password || password.length < 6) {
+        errEl.textContent = 'Password must be at least 6 characters long.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/users/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Incorrect email or password.');
+
+        state.user = data.user;
+        localStorage.setItem('gb_user', JSON.stringify(state.user));
+        updateAuthUI();
+        closeLoginModal();
+        showToast(`Welcome back, ${state.user.full_name}!`);
+        if (state.currentView === 'cart') renderApp();
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    async function handleRegisterSubmit(e) {
+      e.preventDefault();
+      const full_name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const errEl = document.getElementById('reg-error-msg');
+      errEl.classList.add('hidden');
+
+      // Validate User Input
+      if (full_name.length < 2) {
+        errEl.textContent = 'Please enter your full name (at least 2 characters).';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (!isValidEmail(email)) {
+        errEl.textContent = 'Please enter a valid email address (e.g., name@domain.com).';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (password.length < 6) {
+        errEl.textContent = 'Password must be at least 6 characters long.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/users/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ full_name, email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Registration failed.');
+
+        state.user = data.user;
+        localStorage.setItem('gb_user', JSON.stringify(state.user));
+        updateAuthUI();
+        closeLoginModal();
+        showToast(`Account created! Welcome, ${state.user.full_name}.`);
+        if (state.currentView === 'cart') renderApp();
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    // ==================== 8 & 9. CHECKOUT PROCESS & PAYMENT SIMULATION ====================
+    function selectPaymentMethod(method) {
+      state.paymentMethod = method;
+      const cardSection = document.getElementById('payment-fields-card');
+      const mobileSection = document.getElementById('payment-fields-mobile');
+      const btnCard = document.getElementById('pay-tab-card');
+      const btnMobile = document.getElementById('pay-tab-mobile');
+
+      if (cardSection && mobileSection && btnCard && btnMobile) {
+        if (method === 'card') {
+          cardSection.classList.remove('hidden');
+          mobileSection.classList.add('hidden');
+          btnCard.className = 'flex-1 py-2.5 px-3 text-xs font-semibold border border-ink bg-ink text-cream transition-colors';
+          btnMobile.className = 'flex-1 py-2.5 px-3 text-xs font-medium border border-ink/25 bg-white text-ink hover:border-ink transition-colors';
+        } else {
+          cardSection.classList.add('hidden');
+          mobileSection.classList.remove('hidden');
+          btnMobile.className = 'flex-1 py-2.5 px-3 text-xs font-semibold border border-ink bg-ink text-cream transition-colors';
+          btnCard.className = 'flex-1 py-2.5 px-3 text-xs font-medium border border-ink/25 bg-white text-ink hover:border-ink transition-colors';
+        }
+      }
+    }
+
+    function formatCardNumberInput(input) {
+      const digits = input.value.replace(/\D/g, '').slice(0, 16);
+      input.value = digits.replace(/(.{4})/g, '$1 ').trim();
+    }
+
+    function formatExpiryInput(input) {
+      const digits = input.value.replace(/\D/g, '').slice(0, 4);
+      if (digits.length >= 3) {
+        input.value = digits.slice(0, 2) + '/' + digits.slice(2);
+      } else {
+        input.value = digits;
+      }
+    }
+
+    async function handleCheckoutSubmit(e) {
+      e.preventDefault();
+      if (state.cart.length === 0) {
+        showToast('Your shopping cart is currently empty.');
+        return;
+      }
+
+      const statusBox = document.getElementById('payment-status-banner');
+      const submitBtn = document.getElementById('checkout-submit-btn');
+
+      // 1. Validate Customer & Delivery Details
+      const customerName = document.getElementById('checkout-name').value.trim();
+      const customerEmail = document.getElementById('checkout-email').value.trim();
+      const customerPhone = document.getElementById('checkout-phone').value.trim();
+      const streetAddress = document.getElementById('checkout-address').value.trim();
+      const city = document.getElementById('checkout-city').value.trim();
+      const simulateFailure = document.getElementById('simulate-payment-fail')?.checked || false;
+
+      const showCheckoutError = (msg) => {
+        statusBox.className = 'bg-red-50 border border-red-300 text-red-900 text-xs p-3.5 mb-4';
+        statusBox.innerHTML = `<strong>Payment Unsuccessful:</strong> ${msg}`;
+        statusBox.classList.remove('hidden');
+      };
+
+      if (customerName.length < 2) return showCheckoutError('Please enter your full name.');
+      if (!isValidEmail(customerEmail)) return showCheckoutError('Please enter a valid email address.');
+      if (streetAddress.length < 4 || city.length < 2) return showCheckoutError('Please provide a complete delivery street address and city.');
+
+      // 2. Validate Selected Payment Method Inputs
+      let paymentSummaryLabel = '';
+      if (state.paymentMethod === 'card') {
+        const cardName = document.getElementById('card-holder-name').value.trim();
+        const cardDigits = document.getElementById('card-number').value.replace(/\s+/g, '');
+        const cardExpiry = document.getElementById('card-expiry').value.trim();
+        const cardCvv = document.getElementById('card-cvv').value.trim();
+
+        if (cardName.length < 2) return showCheckoutError('Please enter the cardholder name.');
+        if (cardDigits.length < 13 || cardDigits.length > 16) return showCheckoutError('Please enter a valid 13–16 digit card number.');
+        if (!/^\d{2}\/\d{2}$/.test(cardExpiry)) return showCheckoutError('Please enter card expiry in MM/YY format.');
+        if (!/^\d{3,4}$/.test(cardCvv)) return showCheckoutError('Please enter a valid 3 or 4-digit CVV.');
+
+        paymentSummaryLabel = `Card ending in •••• ${cardDigits.slice(-4)}`;
+      } else {
+        const provider = document.getElementById('mobile-provider').value;
+        const mobileNum = document.getElementById('mobile-money-number').value.replace(/\s+/g, '');
+        const mobilePin = document.getElementById('mobile-money-pin').value.trim();
+
+        if (!/^\+?\d{9,13}$/.test(mobileNum)) return showCheckoutError('Please enter a valid mobile money number (e.g., 0771234567).');
+        if (!/^\d{4,5}$/.test(mobilePin)) return showCheckoutError('Please enter your 4 or 5-digit mobile money PIN.');
+
+        paymentSummaryLabel = `${provider} (${mobileNum})`;
+      }
+
+      // 3. Simulate Payment Gateway Processing
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Processing Payment...';
+      statusBox.className = 'bg-amber-50 border border-amber-300 text-amber-900 text-xs p-3.5 mb-4';
+      statusBox.textContent = 'Connecting to payment gateway and verifying funds...';
+      statusBox.classList.remove('hidden');
+
+      await new Promise(resolve => setTimeout(resolve, 900));
+
+      if (simulateFailure) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Pay & Confirm Order';
+        return showCheckoutError(
+          state.paymentMethod === 'card'
+            ? 'Your card issuer declined the transaction (Insufficient Funds). Please try another card or Mobile Money.'
+            : 'Mobile Money authorization timed out or insufficient wallet balance. Please check your wallet and retry.'
+        );
+      }
+
+      // 4. Record Confirmed Order in MySQL Database
+      const items = state.cart.map(entry => {
+        const prod = PRODUCTS.find(p => p.id === entry.productId);
+        return {
+          product_id: entry.productId,
+          quantity: entry.qty,
+          price: prod ? prod.price : 0
+        };
+      });
+      const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+      const shipping = subtotal < 60 ? 5.00 : 0;
+      const total_amount = subtotal + shipping;
+      const fullDeliveryAddress = `${streetAddress}, ${city}${customerPhone ? ' (Tel: ' + customerPhone + ')' : ''}`;
+
+      let orderIdDisplay = 'GG-' + Math.floor(1000 + Math.random() * 9000);
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/orders`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            user_id: state.user ? state.user.user_id : null,
+            customer_name: customerName,
+            email: customerEmail,
+            delivery_address: fullDeliveryAddress,
+            total_amount,
+            items
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Pay & Confirm Order';
+          return showCheckoutError(data.error || 'Could not record order in database.');
+        }
+        if (data.order_id) orderIdDisplay = `#${data.order_id}`;
+      } catch (err) {
+        console.warn('Offline checkout receipt generated:', err);
+      }
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Pay & Confirm Order';
+      statusBox.className = 'bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs p-3.5 mb-4';
+      statusBox.textContent = 'Payment approved! Generating your confirmation receipt...';
+
+      // 5. Generate Official Payment Confirmation Receipt Modal
+      const txnRef = 'TXN-' + Date.now().toString().slice(-8);
+      const timestamp = new Date().toLocaleString();
+
+      document.getElementById('payment-receipt-details').innerHTML = `
+        <div class="flex justify-between py-1 border-b border-ink/10">
+          <span class="text-ink/60">Transaction Reference</span>
+          <strong class="font-mono text-ink">${txnRef}</strong>
+        </div>
+        <div class="flex justify-between py-1 border-b border-ink/10">
+          <span class="text-ink/60">Order Number</span>
+          <strong class="text-ink">${orderIdDisplay}</strong>
+        </div>
+        <div class="flex justify-between py-1 border-b border-ink/10">
+          <span class="text-ink/60">Customer</span>
+          <span class="text-ink font-medium">${customerName}</span>
+        </div>
+        <div class="flex justify-between py-1 border-b border-ink/10">
+          <span class="text-ink/60">Delivery Address</span>
+          <span class="text-ink text-right max-w-[230px]">${fullDeliveryAddress}</span>
+        </div>
+        <div class="flex justify-between py-1 border-b border-ink/10">
+          <span class="text-ink/60">Payment Method</span>
+          <span class="text-ink font-medium">${paymentSummaryLabel}</span>
+        </div>
+        <div class="flex justify-between py-1 border-b border-ink/10">
+          <span class="text-ink/60">Date &amp; Time</span>
+          <span class="text-ink">${timestamp}</span>
+        </div>
+        <div class="flex justify-between pt-2 text-sm font-semibold text-emerald-900">
+          <span>Amount Paid</span>
+          <span>${formatMoney(total_amount)}</span>
+        </div>
+      `;
+
+      const modal = document.getElementById('checkout-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCheckoutModal(e) {
+      if (e && e.target !== e.currentTarget) return;
+      const modal = document.getElementById('checkout-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function completeOrderReset() {
+      state.cart = [];
+      saveCartState();
+      closeCheckoutModal();
+      loadProductsFromBackend();
+      navigateTo('home');
+    }
+
+    function viewOrdersAfterCheckout() {
+      state.cart = [];
+      saveCartState();
+      closeCheckoutModal();
+      loadProductsFromBackend();
+      navigateTo('orders');
+    }
+
+    // ==================== NAVIGATION & TOAST ====================
+    function updateHeaderTheme() {
+      const header = document.getElementById('main-header');
+      if (!header) return;
+      if (state.currentView === 'cart') {
+        header.classList.remove('bg-cream/95');
+        header.classList.add('bg-blush');
+      } else {
+        header.classList.remove('bg-blush');
+        header.classList.add('bg-cream/95');
+      }
+
+      ['home', 'shop', 'learn', 'journal', 'orders'].forEach(nav => {
+        const el = document.getElementById('nav-' + nav);
+        if (el) {
+          if (state.currentView === nav || (nav === 'shop' && state.currentView === 'product')) {
+            el.classList.add('border-ink', 'font-medium');
+            el.classList.remove('border-transparent');
+          } else {
+            el.classList.remove('border-ink', 'font-medium');
+            el.classList.add('border-transparent');
+          }
+        }
+      });
+    }
+
+    async function navigateTo(view, category = null) {
+      state.currentView = view;
+      if (category) state.selectedCategory = category;
+      updateHeaderTheme();
+      if (view === 'orders') {
+        await loadOrdersFromBackend();
+      } else {
+        renderApp();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+      document.getElementById('menu-icon-open').classList.toggle('hidden');
+      document.getElementById('menu-icon-close').classList.toggle('hidden');
+    }
+
+    let toastTimeout;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+      }, 3000);
+    }
+
+    function handleNewsletterSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('newsletter-email');
+      if (input && input.value) {
+        showToast('Thank you for subscribing to Glow & Grace updates.');
+        input.value = '';
+      }
+    }
+
+    // ==================== PRODUCT CARD ====================
+    function renderProductCard(product, compact = false) {
+      const avail = getAvailabilityInfo(product);
+      const primaryImg = product.gallery[0] || '/images/body-lotion.jpg';
+
+      return `
+        <article class="product-card group flex flex-col bg-white/60 border border-ink/10 p-3.5 transition-shadow hover:shadow-md">
+          <div onclick="openProductDetail(${product.id})" class="product-studio-box aspect-[4/4.2] w-full flex items-center justify-center mb-4 cursor-pointer">
+            <img
+              src="${primaryImg}"
+              onerror="this.src='/images/body-lotion.jpg'"
+              alt="${product.name}"
+              loading="lazy"
+              class="w-full h-full object-cover object-center ${!avail.available ? 'opacity-60 grayscale-[35%]' : ''}"
+            />
+            <span class="absolute top-3 left-3 text-[11px] font-medium px-2.5 py-1 border backdrop-blur-xs ${avail.badgeClass}">
+              ${avail.label}
+            </span>
+
+            ${avail.available ? `
+              <button
+                onclick="event.stopPropagation(); addToCart(${product.id}, 1)"
+                class="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity duration-200 absolute bottom-3 right-3 bg-ink text-cream text-xs tracking-wider uppercase px-3.5 py-2 shadow-sm hover:bg-espresso"
+              >
+                + Add to Cart
+              </button>
+            ` : ''}
+          </div>
+
+          <div class="flex-grow flex flex-col justify-between ${compact ? 'text-left' : ''}">
+            <div>
+              <div class="flex items-center justify-between gap-2 text-[11px] uppercase tracking-wider text-ink/55 mb-1">
+                <span>${product.category}</span>
+                <span class="flex items-center gap-1">${renderStars(product.rating)} (${product.reviews.length})</span>
+              </div>
+              <h3 onclick="openProductDetail(${product.id})" class="text-base font-medium text-ink hover:opacity-70 cursor-pointer">
+                ${product.name}
+              </h3>
+              <p class="text-xs text-ink/65 line-clamp-2 mt-1 mb-3">${product.desc}</p>
+            </div>
+
+            <div class="pt-3 border-t border-ink/10 flex items-center justify-between">
+              <span class="text-base font-semibold text-ink">${formatMoney(product.price)}</span>
+              <div class="flex items-center space-x-2">
+                <button onclick="openProductDetail(${product.id})" class="text-xs underline underline-offset-4 text-ink/75 hover:text-ink">
+                  Details
+                </button>
+                <button
+                  onclick="addToCart(${product.id}, 1)"
+                  ${!avail.available ? 'disabled' : ''}
+                  class="px-3 py-1.5 text-xs bg-ink text-cream hover:bg-espresso disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                >
+                  ${avail.available ? 'Add' : 'Sold Out'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // ==================== VIEW 1: HOMEPAGE ====================
+    function renderHomeView() {
+      const featuredProducts = PRODUCTS.filter(p => p.featured).slice(0, 3);
+      const firstProduct = PRODUCTS[0] || { id: 1 };
+
+      return `
+        <div class="view-transition">
+          <section class="bg-cream pt-6 pb-12 sm:pb-16 px-5 sm:px-10 lg:px-14">
+            <div class="max-w-[1440px] mx-auto">
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-blush/65 p-8 sm:p-12 lg:p-16 border border-ink/10">
+                <div class="lg:col-span-5 space-y-6">
+                  <span class="inline-block text-xs uppercase tracking-[0.22em] text-ink/70 border-b border-ink/30 pb-1">
+                    Glow &amp; Grace Apothecary
+                  </span>
+                  <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl text-ink leading-[1.1]">
+                    Your Beauty,<br/><span class="italic font-normal">Your Confidence.</span>
+                  </h1>
+                  <p class="text-sm sm:text-base font-light text-ink/80 leading-relaxed max-w-md">
+                    Botanical, barrier-first skincare and wellness rituals formulated with cold-pressed plant actives.
+                  </p>
+                  <div class="flex flex-wrap gap-4 pt-2">
+                    <button onclick="navigateTo('shop')" class="bg-ink text-cream px-7 py-3.5 text-sm tracking-wide hover:bg-espresso transition-colors">
+                      Shop All Products
+                    </button>
+                    <button onclick="openProductDetail(${firstProduct.id})" class="border border-ink text-ink px-7 py-3.5 text-sm tracking-wide hover:bg-ink hover:text-cream transition-colors">
+                      Explore Bestseller
+                    </button>
+                  </div>
+                </div>
+
+                <div class="lg:col-span-7">
+                  <div class="overflow-hidden bg-[#F6C5D0] shadow-xs">
+                    <img
+                      src="/images/hero-logo.png"
+                      onerror="this.src='https://images.unsplash.com/photo-1596755389378-c31d21fd1273?auto=format&fit=crop&w=1200&q=85'"
+                      alt="Glow & Grace Beauty Store — Your Beauty, Your Confidence."
+                      class="w-full h-auto max-h-[430px] object-cover block"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="bg-blush/55 py-16 sm:py-20 px-5 sm:px-10 lg:px-14 border-y border-ink/10">
+            <div class="max-w-[1440px] mx-auto">
+              <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+                <div>
+                  <p class="text-xs uppercase tracking-[0.2em] text-ink/60 mb-2">Curated Formulations</p>
+                  <h2 class="font-serif text-3xl sm:text-4xl text-ink">The Essentials Reimagined</h2>
+                </div>
+                <button onclick="navigateTo('shop')" class="editorial-link self-start sm:self-auto">
+                  View Full Catalogue
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                ${featuredProducts.map(product => renderProductCard(product, true)).join('')}
+              </div>
+            </div>
+          </section>
+
+          <section class="bg-cream py-16 sm:py-20 px-5 sm:px-10 lg:px-14">
+            <div class="max-w-[1440px] mx-auto">
+              <h2 class="font-serif text-3xl text-ink mb-8">Shop by Ritual</h2>
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
+                ${[
+                  { label: 'Face', sub: 'Serums, Masques & Eye Care', img: '/images/eye-creme.jpg' },
+                  { label: 'Body', sub: 'Botanical Washes & Lotions', img: '/images/body-wash.jpg' },
+                  { label: 'Home', sub: 'Soy Candles & Silk', img: '/images/aroma-candle.jpg' },
+                  { label: 'Supplements', sub: 'Inside-Out Skin Nutrition', img: '/images/supplements.jpg' }
+                ].map(tile => `
+                  <div onclick="navigateTo('shop', '${tile.label}')" class="group cursor-pointer bg-white border border-ink/10 p-4 hover:shadow-md transition-shadow">
+                    <div class="aspect-square bg-studio overflow-hidden mb-3">
+                      <img src="${tile.img}" onerror="this.src='/images/body-lotion.jpg'" alt="${tile.label}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    </div>
+                    <h3 class="text-base font-medium text-ink">${tile.label}</h3>
+                    <p class="text-xs text-ink/60 mt-0.5">${tile.sub}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // ==================== VIEW 2: SHOP CATALOGUE ====================
+    function renderShopView() {
+      const categories = ['All', 'Body', 'Face', 'Hair', 'Home', 'Kits + Accessory', 'Supplements'];
+      const filteredProducts = getFilteredAndSortedProducts();
+
+      return `
+        <div class="view-transition bg-cream pt-8 sm:pt-12 pb-24 px-5 sm:px-10 lg:px-14">
+          <div class="max-w-[1440px] mx-auto">
+            <div class="text-center max-w-xl mx-auto mb-8">
+              <h1 class="font-serif text-4xl sm:text-5xl text-ink mb-2">Shop Glow &amp; Grace</h1>
+              <p class="text-sm text-ink/70">Search by keyword, filter by category or price range, and sort our botanical collection.</p>
+            </div>
+
+            <div class="max-w-xl mx-auto mb-8 relative">
+              <div class="relative">
+                <svg class="w-4 h-4 text-ink/50 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input
+                  type="text"
+                  id="shop-search-input"
+                  value="${state.searchQuery.replace(/"/g, '&quot;')}"
+                  onfocus="showSuggestionsNow()"
+                  onblur="hideSuggestionsDelayed()"
+                  oninput="handleShopSearchInput(this.value)"
+                  placeholder="Search products (e.g., Eye Creme, Body Wash, Clay Masque)..."
+                  class="w-full bg-white pl-11 pr-10 py-3.5 text-sm text-ink placeholder:text-ink/45 border border-ink/25 focus:border-ink focus:outline-none"
+                />
+                <button
+                  id="shop-search-clear"
+                  onclick="applySearchSuggestion('')"
+                  class="${state.searchQuery ? '' : 'hidden'} absolute right-3.5 top-1/2 -translate-y-1/2 text-ink/50 hover:text-ink text-lg leading-none"
+                  aria-label="Clear search"
+                >
+                  &times;
+                </button>
+              </div>
+
+              <div id="search-suggestions-box" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-ink/20 shadow-lg z-30"></div>
+
+              <div class="flex flex-wrap items-center gap-2 mt-2.5 text-xs text-ink/65">
+                <span>Suggestions:</span>
+                ${['Body Wash', 'Eye Creme', 'Face Masque', 'Salt Soak', 'Supplements'].map(tag => `
+                  <button
+                    type="button"
+                    onclick="applySearchSuggestion('${tag}')"
+                    class="px-2.5 py-0.5 bg-blush/55 hover:bg-blush text-ink rounded-full transition-colors"
+                  >
+                    ${tag}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2 mb-8">
+              ${categories.map(cat => {
+                const isActive = state.selectedCategory === cat;
+                return `
+                  <button
+                    onclick="navigateTo('shop', '${cat}')"
+                    class="px-4 py-2 text-xs sm:text-sm border transition-colors ${isActive ? 'bg-ink text-cream border-ink' : 'bg-white text-ink border-ink/20 hover:border-ink'}"
+                  >
+                    ${cat}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="bg-white border border-ink/15 p-4 sm:p-5 mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="uppercase tracking-wider text-ink/60 font-medium mr-1">Price Range:</span>
+                ${[
+                  { id: 'all', label: 'All' },
+                  { id: 'under-25', label: 'Under $25' },
+                  { id: '25-40', label: '$25 – $40' },
+                  { id: 'over-40', label: 'Over $40' }
+                ].map(p => `
+                  <button
+                    onclick="setPriceRangePreset('${p.id}')"
+                    class="px-3 py-1.5 border transition-colors ${state.priceRange === p.id ? 'bg-blush border-ink text-ink font-medium' : 'bg-cream/60 border-ink/15 text-ink/80 hover:border-ink'}"
+                  >
+                    ${p.label}
+                  </button>
+                `).join('')}
+
+                <div class="flex items-center space-x-1.5 ml-0 sm:ml-2">
+                  <input
+                    type="number"
+                    id="filter-min-price"
+                    value="${state.minPrice}"
+                    oninput="handleCustomPriceChange()"
+                    placeholder="Min $"
+                    min="0"
+                    class="w-20 bg-cream/60 border border-ink/20 px-2.5 py-1.5 text-xs focus:border-ink focus:outline-none"
+                  />
+                  <span>–</span>
+                  <input
+                    type="number"
+                    id="filter-max-price"
+                    value="${state.maxPrice}"
+                    oninput="handleCustomPriceChange()"
+                    placeholder="Max $"
+                    min="0"
+                    class="w-20 bg-cream/60 border border-ink/20 px-2.5 py-1.5 text-xs focus:border-ink focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between sm:justify-end gap-3 text-xs">
+                <label for="shop-sort-select" class="uppercase tracking-wider text-ink/60 font-medium">Sort By:</label>
+                <select
+                  id="shop-sort-select"
+                  onchange="handleSortChange(this.value)"
+                  class="bg-cream/70 border border-ink/25 px-3 py-2 text-xs sm:text-sm text-ink focus:border-ink focus:outline-none"
+                >
+                  <option value="popularity" ${state.sortBy === 'popularity' ? 'selected' : ''}>Popularity</option>
+                  <option value="newest" ${state.sortBy === 'newest' ? 'selected' : ''}>Newest Arrivals</option>
+                  <option value="price-asc" ${state.sortBy === 'price-asc' ? 'selected' : ''}>Price: Lowest to Highest</option>
+                  <option value="price-desc" ${state.sortBy === 'price-desc' ? 'selected' : ''}>Price: Highest to Lowest</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between mb-6">
+              <p id="shop-results-count" class="text-xs uppercase tracking-[0.15em] text-ink/60">
+                Showing ${filteredProducts.length} ${filteredProducts.length === 1 ? 'product' : 'products'}
+              </p>
+              <button onclick="resetAllShopFilters()" class="text-xs underline underline-offset-4 text-ink/70 hover:text-ink">
+                Reset All Filters
+              </button>
+            </div>
+
+            <div id="shop-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+              ${filteredProducts.length > 0
+                ? filteredProducts.map(product => renderProductCard(product, false)).join('')
+                : `<div class="col-span-full bg-white border border-ink/15 p-12 text-center">
+                     <p class="font-serif text-2xl text-ink mb-2">No products found</p>
+                     <p class="text-sm text-ink/70 mb-6">No items matched your search or filter selection.</p>
+                     <button onclick="resetAllShopFilters()" class="bg-ink text-cream px-6 py-3 text-xs uppercase tracking-widest">Reset Search &amp; Filters</button>
+                   </div>`
+              }
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== VIEW 5: PRODUCT DETAILS PAGE ====================
+    function renderProductDetailView() {
+      const product = PRODUCTS.find(p => p.id === state.activeProductId) || PRODUCTS[0];
+      if (!product) return renderShopView();
+
+      const avail = getAvailabilityInfo(product);
+      const activeImg = product.gallery[state.activeGalleryIndex] || product.gallery[0];
+      const specEntries = Object.entries(product.specs || {});
+
+      return `
+        <div class="view-transition bg-cream pt-8 sm:pt-12 pb-24 px-5 sm:px-10 lg:px-14">
+          <div class="max-w-[1320px] mx-auto">
+            <div class="mb-8 flex items-center space-x-2 text-xs text-ink/65">
+              <button onclick="navigateTo('home')" class="hover:underline">Home</button>
+              <span>/</span>
+              <button onclick="navigateTo('shop')" class="hover:underline">Shop</button>
+              <span>/</span>
+              <button onclick="navigateTo('shop', '${product.category}')" class="hover:underline">${product.category}</button>
+              <span>/</span>
+              <span class="text-ink font-medium">${product.name}</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 mb-16">
+              <div class="lg:col-span-6 space-y-4">
+                <div class="aspect-square bg-studio border border-ink/10 overflow-hidden">
+                  <img
+                    id="detail-main-image"
+                    src="${activeImg}"
+                    onerror="this.src='/images/body-lotion.jpg'"
+                    alt="${product.name}"
+                    class="w-full h-full object-cover"
+                  />
+                </div>
+                <div class="grid grid-cols-3 sm:grid-cols-4 gap-3">
+                  ${product.gallery.map((imgUrl, idx) => `
+                    <button
+                      type="button"
+                      onclick="selectProductGalleryImage(${idx})"
+                      class="detail-thumb-btn aspect-square bg-studio border border-ink/15 overflow-hidden ${idx === state.activeGalleryIndex ? 'ring-2 ring-ink' : 'opacity-75 hover:opacity-100'}"
+                    >
+                      <img src="${imgUrl}" onerror="this.src='/images/body-lotion.jpg'" alt="${product.name} view ${idx + 1}" class="w-full h-full object-cover" />
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="lg:col-span-6 flex flex-col justify-between">
+                <div>
+                  <div class="flex flex-wrap items-center gap-3 mb-3">
+                    <span class="text-xs uppercase tracking-[0.18em] text-ink/60">${product.category}</span>
+                    <span class="text-xs px-2.5 py-0.5 border ${avail.badgeClass}">${avail.label}</span>
+                  </div>
+
+                  <h1 class="font-serif text-3xl sm:text-5xl text-ink mb-3">${product.name}</h1>
+
+                  <div class="flex items-center space-x-3 mb-5">
+                    ${renderStars(product.rating)}
+                    <span class="text-xs text-ink/70">${product.rating} out of 5 (${product.reviews.length} ${product.reviews.length === 1 ? 'review' : 'reviews'})</span>
+                  </div>
+
+                  <p class="text-2xl font-semibold text-ink mb-6">${formatMoney(product.price)}</p>
+
+                  <div class="mb-8">
+                    <h2 class="text-xs uppercase tracking-widest text-ink/55 mb-2">Description</h2>
+                    <p class="text-sm sm:text-base font-light text-ink/85 leading-relaxed">
+                      ${product.desc}
+                    </p>
+                  </div>
+
+                  <div class="mb-8 bg-white border border-ink/15 p-5">
+                    <h2 class="text-xs uppercase tracking-widest text-ink/60 font-medium mb-3">Product Specifications</h2>
+                    <dl class="divide-y divide-ink/10 text-sm">
+                      ${specEntries.map(([key, val]) => `
+                        <div class="py-2.5 flex justify-between gap-4">
+                          <dt class="text-ink/60">${key}</dt>
+                          <dd class="text-ink font-medium text-right">${val}</dd>
+                        </div>
+                      `).join('')}
+                    </dl>
+                  </div>
+                </div>
+
+                <div class="pt-4 border-t border-ink/15 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+                  <div class="flex items-center justify-between border border-ink/30 bg-white px-4 py-3 sm:w-36">
+                    <button type="button" onclick="adjustDetailQty(-1)" class="text-lg text-ink/70 hover:text-ink">&minus;</button>
+                    <span id="detail-qty-value" class="text-sm font-semibold">${state.detailQty}</span>
+                    <button type="button" onclick="adjustDetailQty(1)" class="text-lg text-ink/70 hover:text-ink">&plus;</button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onclick="addToCart(${product.id}, state.detailQty)"
+                    ${!avail.available ? 'disabled' : ''}
+                    class="flex-1 bg-ink text-cream py-3.5 px-8 text-sm uppercase tracking-widest hover:bg-espresso disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  >
+                    ${avail.available ? `Add to Cart — ${formatMoney(product.price * state.detailQty)}` : 'Out of Stock'}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="border-t border-ink/20 pt-12 grid grid-cols-1 lg:grid-cols-12 gap-10">
+              <div class="lg:col-span-7">
+                <h2 class="font-serif text-3xl text-ink mb-6">Customer Ratings &amp; Reviews</h2>
+                ${product.reviews.length === 0 ? `
+                  <p class="text-sm text-ink/70 bg-white border border-ink/10 p-6">No reviews yet. Be the first to share your experience with ${product.name}.</p>
+                ` : `
+                  <div class="space-y-4">
+                    ${product.reviews.map(rev => `
+                      <div class="bg-white border border-ink/10 p-5">
+                        <div class="flex items-center justify-between mb-2">
+                          <div>
+                            <strong class="text-sm text-ink mr-2">${rev.author}</strong>
+                            ${renderStars(rev.rating)}
+                          </div>
+                          <span class="text-xs text-ink/50">${rev.date}</span>
+                        </div>
+                        <p class="text-sm text-ink/80 leading-relaxed">${rev.comment}</p>
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+
+              <div class="lg:col-span-5">
+                <div class="bg-blush/45 border border-ink/15 p-6 sm:p-8">
+                  <h3 class="font-serif text-2xl text-ink mb-4">Write a Review</h3>
+                  <form onsubmit="submitProductReview(event)" class="space-y-4">
+                    <div>
+                      <label class="block text-xs uppercase tracking-wider text-ink/70 mb-1">Your Name</label>
+                      <input type="text" id="review-author" required placeholder="e.g., Nyasha M." class="w-full bg-white px-3.5 py-2.5 text-sm border border-ink/20 focus:border-ink focus:outline-none" />
+                    </div>
+                    <div>
+                      <label class="block text-xs uppercase tracking-wider text-ink/70 mb-1">Rating</label>
+                      <select id="review-rating" class="w-full bg-white px-3.5 py-2.5 text-sm border border-ink/20 focus:border-ink focus:outline-none">
+                        <option value="5">5 Stars — Exceptional</option>
+                        <option value="4">4 Stars — Very Good</option>
+                        <option value="3">3 Stars — Good</option>
+                        <option value="2">2 Stars — Fair</option>
+                        <option value="1">1 Star — Poor</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-xs uppercase tracking-wider text-ink/70 mb-1">Review</label>
+                      <textarea id="review-comment" rows="3" required placeholder="Share your thoughts on texture, scent, and results..." class="w-full bg-white px-3.5 py-2.5 text-sm border border-ink/20 focus:border-ink focus:outline-none"></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-ink text-cream py-3 text-xs uppercase tracking-widest hover:bg-espresso transition-colors">
+                      Submit Review
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 6, 8 & 9. SHOPPING CART, CHECKOUT & PAYMENT SYSTEMS ====================
+    function renderCartView() {
+      const cartDetails = state.cart.map(item => {
+        const product = PRODUCTS.find(p => p.id === item.productId);
+        return { ...item, product };
+      }).filter(entry => entry.product);
+
+      const subtotal = cartDetails.reduce((sum, entry) => sum + (entry.product.price * entry.qty), 0);
+      const shipping = subtotal > 0 && subtotal < 60 ? 5.00 : 0;
+      const grandTotal = subtotal + shipping;
+
+      return `
+        <div class="view-transition bg-blush/65 min-h-[75vh] pt-8 sm:pt-14 pb-24 px-5 sm:px-10 lg:px-14">
+          <div class="max-w-[1360px] mx-auto">
+            <div class="flex items-center justify-between mb-8">
+              <h1 class="font-serif text-3xl sm:text-4xl text-ink">Shopping Cart &amp; Checkout</h1>
+              <button onclick="navigateTo('shop')" class="text-xs underline underline-offset-4 text-ink/80 hover:text-ink">
+                &larr; Continue Shopping
+              </button>
+            </div>
+
+            ${cartDetails.length === 0 ? `
+              <div class="bg-cream border border-ink/15 py-16 px-6 text-center">
+                <p class="font-serif text-2xl text-ink mb-3">Your shopping cart is currently empty.</p>
+                <p class="text-sm text-ink/70 mb-8">Explore our botanical skincare and wellness essentials.</p>
+                <button onclick="navigateTo('shop')" class="bg-ink text-cream px-7 py-3.5 text-xs uppercase tracking-widest hover:bg-espresso transition-colors">
+                  Browse Catalogue
+                </button>
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- Left Column: Cart Items + Order Summary -->
+                <div class="lg:col-span-6 space-y-6">
+                  <div class="bg-cream border border-ink/15 p-6 sm:p-8 divide-y divide-ink/15">
+                    <h2 class="font-serif text-2xl text-ink pb-4">Your Bag (${state.cart.reduce((s, i) => s + i.qty, 0)} Items)</h2>
+                    ${cartDetails.map(({ product, qty }) => `
+                      <div class="py-5 first:pt-4 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center space-x-4">
+                          <div onclick="openProductDetail(${product.id})" class="w-16 h-16 bg-studio overflow-hidden cursor-pointer shrink-0 border border-ink/10">
+                            <img src="${product.gallery[0]}" onerror="this.src='/images/body-lotion.jpg'" alt="${product.name}" class="w-full h-full object-cover" />
+                          </div>
+                          <div>
+                            <button onclick="openProductDetail(${product.id})" class="text-sm font-medium text-ink hover:opacity-70 text-left">
+                              ${product.name}
+                            </button>
+                            <p class="text-xs text-ink/60 mt-0.5">${product.category} &bull; ${formatMoney(product.price)} each</p>
+                          </div>
+                        </div>
+
+                        <div class="flex items-center justify-between sm:justify-end space-x-5">
+                          <div class="flex items-center border border-ink/25 bg-white">
+                            <button onclick="updateCartItemQty(${product.id}, -1)" class="px-2.5 py-1 text-ink/70 hover:text-ink" aria-label="Decrease quantity">&minus;</button>
+                            <span class="px-2.5 text-xs font-semibold">${qty}</span>
+                            <button onclick="updateCartItemQty(${product.id}, 1)" class="px-2.5 py-1 text-ink/70 hover:text-ink" aria-label="Increase quantity">&plus;</button>
+                          </div>
+
+                          <div class="flex items-center space-x-3">
+                            <span class="text-sm font-semibold text-ink min-w-[4rem] text-right">${formatMoney(product.price * qty)}</span>
+                            <button onclick="removeCartItem(${product.id})" class="text-xs text-red-800 hover:underline">Remove</button>
+                          </div>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+
+                  <!-- Order Summary Totals Box -->
+                  <div class="bg-cream border border-ink/15 p-6 sm:p-8">
+                    <h2 class="font-serif text-2xl text-ink mb-4">Order Summary</h2>
+                    <div class="space-y-2.5 text-sm">
+                      <div class="flex justify-between text-ink/75">
+                        <span>Items Subtotal</span>
+                        <span>${formatMoney(subtotal)}</span>
+                      </div>
+                      <div class="flex justify-between text-ink/75">
+                        <span>Delivery Fee ${subtotal >= 60 ? '(Free over $60)' : ''}</span>
+                        <span>${shipping === 0 ? 'Free' : formatMoney(shipping)}</span>
+                      </div>
+                      <div class="flex justify-between text-lg font-semibold text-ink pt-3 border-t border-ink/15">
+                        <span>Order Total</span>
+                        <span>${formatMoney(grandTotal)}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right Column: 8. Checkout Details + 9. Payment Systems -->
+                <div class="lg:col-span-6 bg-cream border border-ink/15 p-6 sm:p-8">
+                  <form onsubmit="handleCheckoutSubmit(event)" novalidate class="space-y-6">
+                    <!-- Step 1: Customer Details & Delivery Address -->
+                    <div>
+                      <h2 class="font-serif text-2xl text-ink mb-1">1. Customer &amp; Delivery Details</h2>
+                      <p class="text-xs text-ink/65 mb-4">Enter your contact details and shipping destination.</p>
+
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-3.5">
+                        <div>
+                          <label class="block text-xs uppercase tracking-wider text-ink/70 mb-1">Full Name *</label>
+                          <input type="text" id="checkout-name" required value="${state.user ? state.user.full_name : ''}" placeholder="Jane Doe" class="w-full bg-white px-3.5 py-2.5 text-sm border border-ink/20 focus:border-ink focus:outline-none" />
+                        </div>
+                        <div>
+                          <label class="block text-xs uppercase tracking-wider text-ink/70 mb-1">Email Address *</label>
+                          <input type="email" id="checkout-email" required value="${state.user ? state.user.email : ''}" placeholder="jane@example.com" class="w-full bg-white px-3.5 py-2.5 text-sm border border-ink/20 focus:border-ink focus:outline-none" />
+                        </div>
+                      </div>
+
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-3.5">
+                        <div>
+                          <label class="block text-xs uppercase tracking-wider text-ink/70 mb-1">Phone Number</label>
+                          <input type="tel" id="checkout-phone" placeholder="0771 234 567" class="w-full bg-white px-3.5 py-2.5 text-sm border border-ink/20 focus:border-ink focus:outline-none" />
+                        </div>
+                        <div>
+                          <label class="block text-xs uppercase tracking-wider text-ink/70 mb-1">City / Suburb *</label>
+                          <input type="text" id="checkout-city" required placeholder="e.g., Bulawayo / Suburbs" class="w-full bg-white px-3.5 py-2.5 text-sm border border-ink/20 focus:border-ink focus:outline-none" />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label class="block text-xs uppercase tracking-wider text-ink/70 mb-1">Street Delivery Address *</label>
+                        <input type="text" id="checkout-address" required placeholder="House number, street name, apartment" class="w-full bg-white px-3.5 py-2.5 text-sm border border-ink/20 focus:border-ink focus:outline-none" />
+                      </div>
+                    </div>
+
+                    <!-- Step 2: Payment Systems (Card & Mobile Money) -->
+                    <div class="pt-5 border-t border-ink/15">
+                      <h2 class="font-serif text-2xl text-ink mb-1">2. Payment Method</h2>
+                      <p class="text-xs text-ink/65 mb-4">Select your preferred payment option below.</p>
+
+                      <!-- Payment Option Selector -->
+                      <div class="flex gap-3 mb-5">
+                        <button
+                          type="button"
+                          id="pay-tab-card"
+                          onclick="selectPaymentMethod('card')"
+                          class="${state.paymentMethod === 'card' ? 'flex-1 py-2.5 px-3 text-xs font-semibold border border-ink bg-ink text-cream' : 'flex-1 py-2.5 px-3 text-xs font-medium border border-ink/25 bg-white text-ink hover:border-ink'} transition-colors"
+                        >
+                          Credit / Debit Card
+                        </button>
+                        <button
+                          type="button"
+                          id="pay-tab-mobile"
+                          onclick="selectPaymentMethod('mobile_money')"
+                          class="${state.paymentMethod === 'mobile_money' ? 'flex-1 py-2.5 px-3 text-xs font-semibold border border-ink bg-ink text-cream' : 'flex-1 py-2.5 px-3 text-xs font-medium border border-ink/25 bg-white text-ink hover:border-ink'} transition-colors"
+                        >
+                          Mobile Money
+                        </button>
+                      </div>
+
+                      <!-- Card Payment Simulation Fields -->
+                      <div id="payment-fields-card" class="${state.paymentMethod === 'card' ? '' : 'hidden'} space-y-3.5 bg-white border border-ink/15 p-4">
+                        <div>
+                          <label class="block text-xs uppercase tracking-wider text-ink/70 mb-1">Cardholder Name</label>
+                          <input type="text" id="card-holder-name" placeholder="Name as shown on card" class="w-full bg-cream/50 px-3.5 py-2.5 text-sm border border-ink/20 focus:border-ink focus:outline-none" />
+                        </div>
+                        <div>
+                          <label class="block text-xs uppercase tracking-wider text-ink/70 mb-1">Card Number</label>
+                          <input type="text" id="card-number" oninput="formatCardNumberInput(this)" maxlength="19" placeholder="4532 0151 1283 0366" class="w-full bg-cream/50 px-3.5 py-2.5 text-sm font-mono border border-ink/20 focus:border-ink focus:outline-none" />
+                        </div>
+                        <div class="grid grid-cols-2 gap-3.5">
+                          <div>
+                            <label class="block text-xs uppercase tracking-wider text-ink/70 mb-1">Expiry (MM/YY)</label>
+                            <input type="text" id="card-expiry" oninput="formatExpiryInput(this)" maxlength="5" placeholder="09/29" class="w-full bg-cream/50 px-3.5 py-2.5 text-sm font-mono border border-ink/20 focus:border-ink focus:outline-none" />
+                          </div>
+                          <div>
+                            <label class="block text-xs uppercase tracking-wider text-ink/70 mb-1">CVV</label>
+                            <input type="password" id="card-cvv" maxlength="4" placeholder="123" class="w-full bg-cream/50 px-3.5 py-2.5 text-sm font-mono border border-ink/20 focus:border-ink focus:outline-none" />
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Mobile Money Simulation Fields -->
+                      <div id="payment-fields-mobile" class="${state.paymentMethod === 'mobile_money' ? '' : 'hidden'} space-y-3.5 bg-white border border-ink/15 p-4">
+                        <div>
+                          <label class="block text-xs uppercase tracking-wider text-ink/70 mb-1">Mobile Money Network</label>
+                          <select id="mobile-provider" class="w-full bg-cream/50 px-3.5 py-2.5 text-sm border border-ink/20 focus:border-ink focus:outline-none">
+                            <option value="EcoCash">EcoCash</option>
+                            <option value="InnBucks">InnBucks</option>
+                            <option value="OneMoney">OneMoney</option>
+                          </select>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                          <div>
+                            <label class="block text-xs uppercase tracking-wider text-ink/70 mb-1">Mobile Number</label>
+                            <input type="tel" id="mobile-money-number" placeholder="0771234567" class="w-full bg-cream/50 px-3.5 py-2.5 text-sm font-mono border border-ink/20 focus:border-ink focus:outline-none" />
+                          </div>
+                          <div>
+                            <label class="block text-xs uppercase tracking-wider text-ink/70 mb-1">Wallet PIN</label>
+                            <input type="password" id="mobile-money-pin" maxlength="5" placeholder="••••" class="w-full bg-cream/50 px-3.5 py-2.5 text-sm font-mono border border-ink/20 focus:border-ink focus:outline-none" />
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Demo Toggle to Test Unsuccessful Payment Message -->
+                      <label class="flex items-center space-x-2 mt-3 text-xs text-ink/70 cursor-pointer select-none">
+                        <input type="checkbox" id="simulate-payment-fail" class="accent-ink" />
+                        <span>Simulate declined / unsuccessful payment (for testing error handling)</span>
+                      </label>
+                    </div>
+
+                    <!-- Payment Status / Error Banner -->
+                    <div id="payment-status-banner" class="hidden"></div>
+
+                    <button type="submit" id="checkout-submit-btn" class="w-full bg-ink text-cream py-4 text-xs uppercase tracking-widest hover:bg-espresso transition-colors">
+                      Pay &amp; Confirm Order (${formatMoney(grandTotal)})
+                    </button>
+                  </form>
+                </div>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== LEARN, JOURNAL & ORDERS VIEWS ====================
+    function renderLearnView() {
+      return `
+        <div class="view-transition bg-cream pt-10 sm:pt-16 pb-24 px-5 sm:px-10 lg:px-14">
+          <div class="max-w-[1200px] mx-auto">
+            <p class="text-xs uppercase tracking-[0.2em] text-ink/60 mb-3">Our Philosophy</p>
+            <h1 class="font-serif text-4xl sm:text-5xl text-ink leading-tight max-w-2xl mb-6">
+              Restoring your relationship with your skin through intentional simplicity.
+            </h1>
+            <p class="text-base font-light text-ink/80 leading-relaxed max-w-2xl mb-12">
+              At Glow &amp; Grace, every formula is crafted at a skin-compatible pH of 4.8–5.4 with cold-pressed botanical lipids and clinically proven actives.
+            </p>
+            <button onclick="navigateTo('shop')" class="editorial-link">Explore Formulations</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderJournalView() {
+      return `
+        <div class="view-transition bg-cream pt-10 sm:pt-16 pb-24 px-5 sm:px-10 lg:px-14">
+          <div class="max-w-[1200px] mx-auto">
+            <p class="text-xs uppercase tracking-[0.2em] text-ink/60 mb-2">The Glow &amp; Grace Journal</p>
+            <h1 class="font-serif text-4xl sm:text-5xl text-ink mb-10">Research, Rituals &amp; Botanicals</h1>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+              <article class="bg-white border border-ink/10 p-5">
+                <img src="/images/salt.jpg" onerror="this.src='/images/body-lotion.jpg'" alt="Marine Minerals" class="w-full aspect-[4/3] object-cover mb-4" />
+                <h2 class="text-lg font-medium mb-2">Why cold-pressed sea kelp transforms stressed skin</h2>
+                <p class="text-sm text-ink/75">Exploring trace electrolytes and cellular hydration retention.</p>
+              </article>
+              <article class="bg-white border border-ink/10 p-5">
+                <img src="/images/facial-lifting-tool.jpg" onerror="this.src='/images/body-lotion.jpg'" alt="Gua Sha Ritual" class="w-full aspect-[4/3] object-cover mb-4" />
+                <h2 class="text-lg font-medium mb-2">Three-minute morning lymphatic drainage</h2>
+                <p class="text-sm text-ink/75">Using Nephrite jade to release facial tension and boost glow.</p>
+              </article>
+              <article class="bg-white border border-ink/10 p-5">
+                <img src="/images/aroma-candle.jpg" onerror="this.src='/images/body-lotion.jpg'" alt="Evening Wind Down" class="w-full aspect-[4/3] object-cover mb-4" />
+                <h2 class="text-lg font-medium mb-2">Designing an evening wind-down ritual</h2>
+                <p class="text-sm text-ink/75">Pairing botanical aromatherapy with overnight barrier repair.</p>
+              </article>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOrdersView() {
+      return `
+        <div class="view-transition bg-cream pt-10 sm:pt-16 pb-24 px-5 sm:px-10 lg:px-14">
+          <div class="max-w-[1200px] mx-auto">
+            <div class="border-b border-ink/20 pb-6 mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <p class="text-xs uppercase tracking-[0.2em] text-ink/60 mb-2">MySQL Live Records</p>
+                <h1 class="font-serif text-3xl sm:text-4xl text-ink">Order History</h1>
+              </div>
+              <button onclick="loadOrdersFromBackend()" class="text-xs uppercase tracking-wider border border-ink/40 px-4 py-2 hover:bg-ink hover:text-cream transition-colors self-start sm:self-auto">
+                Refresh Orders
+              </button>
+            </div>
+
+            ${ORDERS.length === 0 ? `
+              <div class="bg-blush/40 p-12 text-center border border-ink/10">
+                <p class="text-base font-light text-ink/80 mb-6">No orders found in the database yet.</p>
+                <button onclick="navigateTo('shop')" class="editorial-link">Start Shopping</button>
+              </div>
+            ` : `
+              <div class="space-y-6">
+                ${ORDERS.map(order => {
+                  const lineItems = (order.items || []).map(i =>
+                    `<li class="flex justify-between text-sm py-1.5 border-b border-ink/10 last:border-none">
+                       <span>${i.product_name} &times; ${i.quantity}</span>
+                       <span>${formatMoney(Number(i.unit_price || i.price || 0) * i.quantity)}</span>
+                     </li>`
+                  ).join('');
+
+                  return `
+                    <div class="bg-white border border-ink/15 p-6 sm:p-8">
+                      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-ink/15">
+                        <div>
+                          <span class="text-xs uppercase tracking-widest bg-blush px-2.5 py-1 text-ink font-medium mr-3">
+                            Order #${order.order_id}
+                          </span>
+                          <span class="text-xs text-ink/70">${order.customer_name || 'Customer'} &bull; ${order.delivery_address || ''}</span>
+                        </div>
+                        <div class="text-base font-semibold text-ink">
+                          Total: ${formatMoney(order.total_amount)}
+                        </div>
+                      </div>
+                      ${lineItems ? `<ul class="space-y-1 text-ink/85">${lineItems}</ul>` : '<p class="text-xs text-ink/60">Completed checkout record</p>'}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderApp() {
+      const root = document.getElementById('app-root');
+      if (!root) return;
+
+      switch (state.currentView) {
+        case 'shop': root.innerHTML = renderShopView(); break;
+        case 'product': root.innerHTML = renderProductDetailView(); break;
+        case 'cart': root.innerHTML = renderCartView(); break;
+        case 'learn': root.innerHTML = renderLearnView(); break;
+        case 'journal': root.innerHTML = renderJournalView(); break;
+        case 'orders': root.innerHTML = renderOrdersView(); break;
+        case 'home':
+        default: root.innerHTML = renderHomeView(); break;
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', loadProductsFromBackend);
+  </script>
+</body>
+</html>

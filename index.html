@@ -66,7 +66,7 @@
 </head>
 <body class="min-h-screen flex flex-col selection:bg-blush selection:text-ink">
 
-  <!-- ==================== GLOBAL NAVIGATION HEADER ==================== -->
+  <!-- ==================== 1. HOMEPAGE LOGO & NAVIGATION MENU ==================== -->
   <header id="main-header" class="sticky top-0 z-40 transition-colors duration-300 bg-cream/95 backdrop-blur-xs border-b border-ink/10">
     <div class="max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-14 h-20 flex items-center justify-between">
       <!-- Website Logo and Branding -->
@@ -235,7 +235,7 @@
       <form id="register-form" onsubmit="handleRegisterSubmit(event)" novalidate class="space-y-4 hidden">
         <p class="text-xs text-ink/70 mb-3">Create a Glow &amp; Grace customer account to save orders and speed up checkout.</p>
         <div>
-          <label for="reg-name" class="block text-xs uppercase tracking-wider text-ink/70 mb-1.5">Full Name</label>
+          <label for="reg-name" class="block text-xs uppercase tracking-wider text-ink/70 mb-1.5">Full Name / Username</label>
           <input type="text" id="reg-name" required placeholder="e.g., Tariro Moyo" class="w-full bg-white px-4 py-3 text-sm border border-ink/20 focus:border-ink focus:outline-none" />
         </div>
         <div>
@@ -273,9 +273,7 @@
       <p class="text-center text-xs uppercase tracking-[0.2em] text-emerald-900 font-medium mb-1">Payment Successful</p>
       <h3 class="font-serif text-3xl text-ink text-center mb-4">Order &amp; Payment Confirmed</h3>
 
-      <div id="payment-receipt-details" class="bg-white border border-ink/15 p-5 mb-6 text-xs space-y-2.5">
-        <!-- Populated dynamically with Transaction ID, Order ID, Method, Customer & Total -->
-      </div>
+      <div id="payment-receipt-details" class="bg-white border border-ink/15 p-5 mb-6 text-xs space-y-2.5"></div>
 
       <div class="flex flex-col sm:flex-row gap-3">
         <button onclick="viewOrdersAfterCheckout()" class="flex-1 border border-ink text-ink py-3 text-xs uppercase tracking-widest hover:bg-ink hover:text-cream transition-colors">
@@ -293,14 +291,16 @@
 
   <!-- ==================== APPLICATION DATA & LOGIC ==================== -->
   <script>
-    const API_BASE_URL = 'http://localhost:3000';
+    const IS_LOCALHOST = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+    const API_BASE_URL = IS_LOCALHOST ? 'http://localhost:3000' : '';
 
+    // All local assets use relative "images/..." paths (no leading "/") for GitHub Pages compatibility
     const PRODUCT_META = {
       'Body Wash': {
         category: 'Body', featured: true, popularity: 98, rating: 4.9,
         desc: 'A restorative botanical cleanser enriched with sea kelp, bergamot peel, and soothing oat amino acids that gently purifies without stripping essential lipids.',
         specs: { 'Volume': '300 ml / 10.1 fl oz', 'Skin Type': 'All Skin Types, Sensitive', 'Key Actives': 'Sea Kelp Extract, Oat Amino Acids, Bergamot', 'pH Level': '5.1 (Barrier-Balanced)', 'Packaging': 'Recyclable Amber Apothecary Glass' },
-        gallery: ['/images/body-wash.jpg', 'https://images.unsplash.com/photo-1556228578-8c89e6adf883?auto=format&fit=crop&w=900&q=85', 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85'],
+        gallery: ['images/body-wash.jpg', 'https://images.unsplash.com/photo-1556228578-8c89e6adf883?auto=format&fit=crop&w=900&q=85', 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85'],
         reviews: [
           { author: 'Amara N.', rating: 5, date: '2 weeks ago', comment: 'Leaves skin feeling silky and hydrated right out of the shower. The subtle bergamot scent is calming.' },
           { author: 'Tariro M.', rating: 5, date: '1 month ago', comment: 'Zero tightness even on dry winter skin. Worth every cent.' }
@@ -310,7 +310,7 @@
         category: 'Body', featured: true, popularity: 96, rating: 4.8,
         desc: 'Lightweight daily hydration formulated with cold-pressed meadowfoam seed oil, raw shea butter, and plant-derived squalane for 24-hour softness.',
         specs: { 'Volume': '200 ml / 6.7 fl oz', 'Skin Type': 'Normal to Dry', 'Key Actives': 'Meadowfoam Seed Oil, Squalane, Shea Butter', 'Finish': 'Fast-Absorbing Velvety Matte', 'Shelf Life': '12 Months After Opening' },
-        gallery: ['/images/body-lotion.jpg', 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=900&q=85', 'https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?auto=format&fit=crop&w=900&q=85'],
+        gallery: ['images/body-lotion.jpg', 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=900&q=85', 'https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?auto=format&fit=crop&w=900&q=85'],
         reviews: [
           { author: 'Chiedza K.', rating: 5, date: '3 weeks ago', comment: 'Absorbs in seconds with no greasy residue so you can get dressed immediately.' }
         ]
@@ -319,7 +319,7 @@
         category: 'Face', featured: true, popularity: 95, rating: 4.9,
         desc: 'Targeted multi-peptide and green-coffee caffeine eye treatment engineered to visibly brighten dark circles and firm delicate under-eye contours.',
         specs: { 'Volume': '30 ml / 1.0 fl oz', 'Skin Type': 'All Skin Types', 'Key Actives': 'Tri-Peptide Complex, 2% Caffeine, Niacinamide', 'Testing': 'Ophthalmologist & Dermatologist Tested', 'Fragrance': '100% Fragrance-Free' },
-        gallery: ['/images/eye-creme.jpg', 'https://images.unsplash.com/photo-1596755389378-c31d21fd1273?auto=format&fit=crop&w=900&q=85', 'https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=900&q=85'],
+        gallery: ['images/eye-creme.jpg', 'https://images.unsplash.com/photo-1596755389378-c31d21fd1273?auto=format&fit=crop&w=900&q=85', 'https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=900&q=85'],
         reviews: [
           { author: 'Rumbidzai T.', rating: 5, date: '1 week ago', comment: 'Noticeably depuffs tired mornings within ten minutes.' }
         ]
@@ -328,7 +328,7 @@
         category: 'Face', featured: false, popularity: 89, rating: 4.7,
         desc: 'Concentrated moisture barrier stick infused with snow mushroom extract and bio-fermented hyaluronic acid for deep overnight replenishment.',
         specs: { 'Net Weight': '60 g / 2.1 oz', 'Skin Type': 'Dehydrated & Combination', 'Key Actives': 'Tremella Snow Mushroom, Hyaluronic Acid', 'Application': 'No-Mess Twist Balm Stick', 'Origin': 'Formulated in Sweden' },
-        gallery: ['/images/hydrating-mask.jpg', 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85'],
+        gallery: ['images/hydrating-mask.jpg', 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85'],
         reviews: [
           { author: 'Nadia P.', rating: 5, date: '1 month ago', comment: 'So convenient for travel and post-flight hydration.' }
         ]
@@ -337,7 +337,7 @@
         category: 'Face', featured: false, popularity: 94, rating: 4.9,
         desc: 'Artisanal French pink clay and raw wildflower honey treatment that gently draws out congestion while replenishing essential skin lipids.',
         specs: { 'Volume': '60 ml / 2.0 fl oz', 'Skin Type': 'Combination, Oily & Sensitive', 'Key Actives': 'French Kaolin Pink Clay, Raw Honey, Rosehip', 'Usage': '1–2 Times Weekly (10 mins)', 'Cruelty-Free': 'Leaping Bunny Certified' },
-        gallery: ['/images/face-mask.jpg', 'https://images.unsplash.com/photo-1596755389378-c31d21fd1273?auto=format&fit=crop&w=900&q=85'],
+        gallery: ['images/face-mask.jpg', 'https://images.unsplash.com/photo-1596755389378-c31d21fd1273?auto=format&fit=crop&w=900&q=85'],
         reviews: [
           { author: 'Kudzai M.', rating: 5, date: '5 days ago', comment: 'Never dries hard or cracks like standard clay masks—skin glows right after rinsing.' }
         ]
@@ -346,42 +346,52 @@
         category: 'Body', featured: false, popularity: 87, rating: 4.8,
         desc: 'Mineral-rich Himalayan pink salt and magnesium Epsom crystal bath infusion scented with wild lavender and eucalyptus leaf.',
         specs: { 'Net Weight': '320 g / 11.3 oz', 'Key Minerals': 'Magnesium Sulfate, 84 Trace Minerals', 'Essential Oils': 'French Lavender, Eucalyptus Globulus', 'Servings': '6–8 Full Baths', 'Packaging': 'Refillable Frosted Jar' },
-        gallery: ['/images/salt.jpg', 'https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&w=900&q=85'],
+        gallery: ['images/salt.jpg', 'https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&w=900&q=85'],
         reviews: []
       },
       'Aroma Candle': {
         category: 'Home', featured: false, popularity: 91, rating: 4.9,
         desc: 'Hand-poured coconut and soy wax candle in reusable frosted glass with grounding notes of Hinoki cypress, wild fig, and sea salt.',
         specs: { 'Net Weight': '220 g / 7.7 oz', 'Wax Blend': '100% Coconut & Non-GMO Soy Wax', 'Burn Time': 'Approx. 55 Hours', 'Wick': 'Unbleached Braided Cotton', 'Scent Profile': 'Hinoki Wood, Green Fig, Sea Salt' },
-        gallery: ['/images/aroma-candle.jpg', 'https://images.unsplash.com/photo-1603006905003-be475563bc59?auto=format&fit=crop&w=900&q=85'],
+        gallery: ['images/aroma-candle.jpg', 'https://images.unsplash.com/photo-1603006905003-be475563bc59?auto=format&fit=crop&w=900&q=85'],
         reviews: []
       },
       'Facial Lifting Tool': {
         category: 'Kits + Accessory', featured: false, popularity: 92, rating: 4.8,
         desc: 'Hand-carved Nephrite jade gua sha sculpted to release facial tension, contour cheekbones, and support natural lymphatic drainage.',
         specs: { 'Material': '100% Authentic Nephrite Jade Stone', 'Dimensions': '8.5 cm × 5.5 cm', 'Included': 'Organic Linen Travel Pouch', 'Care': 'Rinse with cool water & pat dry' },
-        gallery: ['/images/facial-lifting-tool.jpg', 'https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?auto=format&fit=crop&w=900&q=85'],
+        gallery: ['images/facial-lifting-tool.jpg', 'https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?auto=format&fit=crop&w=900&q=85'],
         reviews: []
       },
       'Supplements': {
         category: 'Supplements', featured: false, popularity: 90, rating: 4.7,
         desc: 'Daily bioavailable skin nutrition complex featuring wild marine collagen peptides, astaxanthin, hyaluronic acid, and zinc.',
         specs: { 'Supply': '60 Capsules (30-Day Supply)', 'Key Nutrients': 'Marine Collagen, Astaxanthin 4mg, Zinc 15mg', 'Dietary': 'Non-GMO, Gluten-Free, Sugar-Free', 'Dosage': '2 Capsules Daily with Water' },
-        gallery: ['/images/supplements.jpg', 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=900&q=85'],
+        gallery: ['images/supplements.jpg', 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=900&q=85'],
         reviews: []
       }
     };
 
     const FALLBACK_PRODUCTS = [
-      { product_id: 1, product_name: 'Body Wash', category: 'Body', price: 28.00, stock: 34, unlimited_stock: 0, image: '/images/body-wash.jpg' },
-      { product_id: 2, product_name: 'Body Lotion', category: 'Body', price: 34.00, stock: 28, unlimited_stock: 0, image: '/images/body-lotion.jpg' },
-      { product_id: 3, product_name: 'Eye Creme', category: 'Face', price: 46.00, stock: 12, unlimited_stock: 0, image: '/images/eye-creme.jpg' },
-      { product_id: 4, product_name: 'Face Masque', category: 'Face', price: 38.00, stock: 4, unlimited_stock: 0, image: '/images/face-mask.jpg' },
-      { product_id: 5, product_name: 'Hydrating Masque', category: 'Face', price: 32.00, stock: 19, unlimited_stock: 0, image: '/images/hydrating-mask.jpg' },
-      { product_id: 6, product_name: 'Salt Soak', category: 'Body', price: 24.00, stock: -1, unlimited_stock: 1, image: '/images/salt.jpg' },
-      { product_id: 7, product_name: 'Aroma Candle', category: 'Home', price: 42.00, stock: 15, unlimited_stock: 0, image: '/images/aroma-candle.jpg' },
-      { product_id: 8, product_name: 'Facial Lifting Tool', category: 'Kits + Accessory', price: 36.00, stock: 0, unlimited_stock: 0, image: '/images/facial-lifting-tool.jpg' },
-      { product_id: 9, product_name: 'Supplements', category: 'Supplements', price: 52.00, stock: 22, unlimited_stock: 0, image: '/images/supplements.jpg' }
+      { product_id: 1, product_name: 'Body Wash', category: 'Body', price: 28.00, stock: 34, unlimited_stock: 0, image: 'images/body-wash.jpg' },
+      { product_id: 2, product_name: 'Body Lotion', category: 'Body', price: 34.00, stock: 28, unlimited_stock: 0, image: 'images/body-lotion.jpg' },
+      { product_id: 3, product_name: 'Eye Creme', category: 'Face', price: 46.00, stock: 12, unlimited_stock: 0, image: 'images/eye-creme.jpg' },
+      { product_id: 4, product_name: 'Face Masque', category: 'Face', price: 38.00, stock: 4, unlimited_stock: 0, image: 'images/face-mask.jpg' },
+      { product_id: 5, product_name: 'Hydrating Masque', category: 'Face', price: 32.00, stock: 19, unlimited_stock: 0, image: 'images/hydrating-mask.jpg' },
+      { product_id: 6, product_name: 'Salt Soak', category: 'Body', price: 24.00, stock: -1, unlimited_stock: 1, image: 'images/salt.jpg' },
+      { product_id: 7, product_name: 'Aroma Candle', category: 'Home', price: 42.00, stock: 15, unlimited_stock: 0, image: 'images/aroma-candle.jpg' },
+      { product_id: 8, product_name: 'Facial Lifting Tool', category: 'Kits + Accessory', price: 36.00, stock: 9, unlimited_stock: 0, image: 'images/facial-lifting-tool.jpg' },
+      { product_id: 9, product_name: 'Supplements', category: 'Supplements', price: 52.00, stock: 22, unlimited_stock: 0, image: 'images/supplements.jpg' },
+      { product_id: 10, product_name: 'Hair Spray', category: 'Hair', price: 26.00, stock: 18, unlimited_stock: 0, image: 'images/hair-spray.jpg' },
+      { product_id: 11, product_name: 'Lip Butter', category: 'Face', price: 16.00, stock: 40, unlimited_stock: 0, image: 'images/lip-butter.jpg' },
+      { product_id: 12, product_name: 'Makeup Wipe', category: 'Face', price: 18.00, stock: 30, unlimited_stock: 0, image: 'images/makeup-wipe.jpg' },
+      { product_id: 13, product_name: 'Aftershave Balm', category: 'Face', price: 29.00, stock: 14, unlimited_stock: 0, image: 'images/shave-balm.jpg' },
+      { product_id: 14, product_name: 'Shower Sponge', category: 'Body', price: 14.00, stock: 25, unlimited_stock: 0, image: 'images/shower-sponge.jpg' },
+      { product_id: 15, product_name: 'Silk Pillowcase', category: 'Home', price: 48.00, stock: 11, unlimited_stock: 0, image: 'images/silk-pillowcase.jpg' },
+      { product_id: 16, product_name: 'Sleep Mask', category: 'Home', price: 30.00, stock: 16, unlimited_stock: 0, image: 'images/sleep-mask.jpg' },
+      { product_id: 17, product_name: 'Manicure Kit', category: 'Kits + Accessory', price: 35.00, stock: 10, unlimited_stock: 0, image: 'images/manicure-kit.jpg' },
+      { product_id: 18, product_name: 'Stainless Steel Razor', category: 'Kits + Accessory', price: 39.00, stock: 13, unlimited_stock: 0, image: 'images/stainless-steel-razor.jpg' },
+      { product_id: 19, product_name: 'Tweezer', category: 'Kits + Accessory', price: 19.00, stock: 27, unlimited_stock: 0, image: 'images/tweezer.jpg' }
     ];
 
     let PRODUCTS = [];
@@ -399,11 +409,16 @@
       activeProductId: null,
       activeGalleryIndex: 0,
       detailQty: 1,
-      paymentMethod: 'card', // 'card' | 'mobile_money'
-      isProcessingPayment: false,
+      paymentMethod: 'card',
       cart: JSON.parse(localStorage.getItem('gg_cart') || '[]'),
       user: JSON.parse(localStorage.getItem('gb_user') || 'null')
     };
+
+    function normalizeImagePath(imgPath, fallbackSlug) {
+      if (!imgPath) return `images/${fallbackSlug}.jpg`;
+      if (imgPath.startsWith('http://') || imgPath.startsWith('https://')) return imgPath;
+      return imgPath.replace(/^\/+/, '');
+    }
 
     function inferCategory(name) {
       const n = name.toLowerCase();
@@ -417,12 +432,15 @@
 
     async function loadProductsFromBackend() {
       let rows = [];
-      try {
-        const res = await fetch(`${API_BASE_URL}/api/products`);
-        if (!res.ok) throw new Error('API request failed');
-        rows = await res.json();
-      } catch (err) {
-        console.warn('Using fallback catalog (server offline):', err);
+      if (IS_LOCALHOST) {
+        try {
+          const res = await fetch(`${API_BASE_URL}/api/products`);
+          if (!res.ok) throw new Error('API request failed');
+          rows = await res.json();
+        } catch (err) {
+          rows = FALLBACK_PRODUCTS;
+        }
+      } else {
         rows = FALLBACK_PRODUCTS;
       }
 
@@ -430,7 +448,7 @@
         const name = row.product_name || row.name;
         const meta = PRODUCT_META[name] || {};
         const slug = name.toLowerCase().replace(/\s+/g, '-');
-        const primaryImg = row.image || row.image_url || `/images/${slug}.jpg`;
+        const primaryImg = normalizeImagePath(row.image || row.image_url, slug);
 
         return {
           id: row.product_id || row.id || (index + 1),
@@ -452,8 +470,7 @@
           },
           gallery: meta.gallery || [
             primaryImg,
-            'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85',
-            'https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?auto=format&fit=crop&w=900&q=85'
+            'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85'
           ],
           reviews: meta.reviews ? [...meta.reviews] : [
             { author: 'Tendai M.', rating: 5, date: '2 weeks ago', comment: 'Clean ingredients, fast absorption, and gentle on sensitive skin.' }
@@ -468,12 +485,16 @@
     }
 
     async function loadOrdersFromBackend() {
-      try {
-        const res = await fetch(`${API_BASE_URL}/api/orders`);
-        if (!res.ok) throw new Error('Failed to load orders');
-        ORDERS = await res.json();
-      } catch (err) {
-        ORDERS = [];
+      if (IS_LOCALHOST) {
+        try {
+          const res = await fetch(`${API_BASE_URL}/api/orders`);
+          if (!res.ok) throw new Error('Failed to load orders');
+          ORDERS = await res.json();
+        } catch (err) {
+          ORDERS = JSON.parse(localStorage.getItem('gg_orders') || '[]');
+        }
+      } else {
+        ORDERS = JSON.parse(localStorage.getItem('gg_orders') || '[]');
       }
       if (state.currentView === 'orders') renderApp();
     }
@@ -802,17 +823,17 @@
       const slot = document.getElementById('auth-nav-slot');
       const mobileBtn = document.getElementById('mobile-auth-btn');
       if (state.user) {
-        const firstName = (state.user.full_name || state.user.email).split(' ')[0];
+        const displayName = (state.user.full_name || state.user.username || state.user.email).split(' ')[0];
         if (slot) {
           slot.innerHTML = `
             <div class="flex items-center space-x-3">
-              <span class="text-xs text-ink/75">Hi, <strong>${firstName}</strong></span>
+              <span class="text-xs text-ink/75">Hi, <strong>${displayName}</strong></span>
               <button onclick="logoutUser()" class="text-xs underline underline-offset-4 hover:opacity-65">Logout</button>
             </div>
           `;
         }
         if (mobileBtn) {
-          mobileBtn.textContent = `Logout (${firstName})`;
+          mobileBtn.textContent = `Logout (${displayName})`;
           mobileBtn.onclick = () => { logoutUser(); toggleMobileMenu(); };
         }
       } else {
@@ -868,6 +889,32 @@
       modal.classList.remove('flex');
     }
 
+    function loginWithLocalStore(email, password) {
+      const savedUsers = JSON.parse(localStorage.getItem('gg_users') || '[]');
+      const match = savedUsers.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === password);
+      if (!match) {
+        throw new Error('Incorrect email or password. (Tip: Click "Create Account" to register first.)');
+      }
+      return { user_id: match.user_id, username: match.username, full_name: match.full_name, email: match.email };
+    }
+
+    function registerWithLocalStore(full_name, email, password) {
+      const savedUsers = JSON.parse(localStorage.getItem('gg_users') || '[]');
+      if (savedUsers.some(u => u.email.toLowerCase() === email.toLowerCase())) {
+        throw new Error('An account with this email already exists.');
+      }
+      const newUser = {
+        user_id: Date.now(),
+        username: full_name,
+        full_name,
+        email,
+        password
+      };
+      savedUsers.push(newUser);
+      localStorage.setItem('gg_users', JSON.stringify(savedUsers));
+      return { user_id: newUser.user_id, username: newUser.username, full_name: newUser.full_name, email: newUser.email };
+    }
+
     async function handleLoginSubmit(e) {
       e.preventDefault();
       const email = document.getElementById('login-email').value.trim();
@@ -875,7 +922,6 @@
       const errEl = document.getElementById('auth-error-msg');
       errEl.classList.add('hidden');
 
-      // Validate User Input
       if (!email || !isValidEmail(email)) {
         errEl.textContent = 'Please enter a valid email address.';
         errEl.classList.remove('hidden');
@@ -888,19 +934,33 @@
       }
 
       try {
-        const res = await fetch(`${API_BASE_URL}/api/users/login`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Incorrect email or password.');
+        let userObj = null;
+        if (IS_LOCALHOST) {
+          try {
+            const res = await fetch(`${API_BASE_URL}/api/users/login`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email, password })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Incorrect email or password.');
+            userObj = data.user;
+          } catch (netErr) {
+            if (netErr.message === 'Failed to fetch') {
+              userObj = loginWithLocalStore(email, password);
+            } else {
+              throw netErr;
+            }
+          }
+        } else {
+          userObj = loginWithLocalStore(email, password);
+        }
 
-        state.user = data.user;
+        state.user = userObj;
         localStorage.setItem('gb_user', JSON.stringify(state.user));
         updateAuthUI();
         closeLoginModal();
-        showToast(`Welcome back, ${state.user.full_name}!`);
+        showToast(`Welcome back, ${state.user.full_name || state.user.username}!`);
         if (state.currentView === 'cart') renderApp();
       } catch (err) {
         errEl.textContent = err.message;
@@ -916,7 +976,6 @@
       const errEl = document.getElementById('reg-error-msg');
       errEl.classList.add('hidden');
 
-      // Validate User Input
       if (full_name.length < 2) {
         errEl.textContent = 'Please enter your full name (at least 2 characters).';
         errEl.classList.remove('hidden');
@@ -934,19 +993,33 @@
       }
 
       try {
-        const res = await fetch(`${API_BASE_URL}/api/users/register`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ full_name, email, password })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Registration failed.');
+        let userObj = null;
+        if (IS_LOCALHOST) {
+          try {
+            const res = await fetch(`${API_BASE_URL}/api/users/register`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ full_name, email, password })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Registration failed.');
+            userObj = data.user;
+          } catch (netErr) {
+            if (netErr.message === 'Failed to fetch') {
+              userObj = registerWithLocalStore(full_name, email, password);
+            } else {
+              throw netErr;
+            }
+          }
+        } else {
+          userObj = registerWithLocalStore(full_name, email, password);
+        }
 
-        state.user = data.user;
+        state.user = userObj;
         localStorage.setItem('gb_user', JSON.stringify(state.user));
         updateAuthUI();
         closeLoginModal();
-        showToast(`Account created! Welcome, ${state.user.full_name}.`);
+        showToast(`Account created! Welcome, ${state.user.full_name || state.user.username}.`);
         if (state.currentView === 'cart') renderApp();
       } catch (err) {
         errEl.textContent = err.message;
@@ -991,6 +1064,22 @@
       }
     }
 
+    function saveOrderLocally(orderPayload, detailedItems) {
+      const existingOrders = JSON.parse(localStorage.getItem('gg_orders') || '[]');
+      const nextId = existingOrders.length > 0 ? Math.max(...existingOrders.map(o => Number(o.order_id) || 1000)) + 1 : 1001;
+      const newOrder = {
+        order_id: nextId,
+        customer_name: orderPayload.customer_name,
+        email: orderPayload.email,
+        delivery_address: orderPayload.delivery_address,
+        total_amount: Number(orderPayload.total_amount).toFixed(2),
+        items: detailedItems
+      };
+      existingOrders.unshift(newOrder);
+      localStorage.setItem('gg_orders', JSON.stringify(existingOrders));
+      return nextId;
+    }
+
     async function handleCheckoutSubmit(e) {
       e.preventDefault();
       if (state.cart.length === 0) {
@@ -1001,7 +1090,6 @@
       const statusBox = document.getElementById('payment-status-banner');
       const submitBtn = document.getElementById('checkout-submit-btn');
 
-      // 1. Validate Customer & Delivery Details
       const customerName = document.getElementById('checkout-name').value.trim();
       const customerEmail = document.getElementById('checkout-email').value.trim();
       const customerPhone = document.getElementById('checkout-phone').value.trim();
@@ -1019,7 +1107,6 @@
       if (!isValidEmail(customerEmail)) return showCheckoutError('Please enter a valid email address.');
       if (streetAddress.length < 4 || city.length < 2) return showCheckoutError('Please provide a complete delivery street address and city.');
 
-      // 2. Validate Selected Payment Method Inputs
       let paymentSummaryLabel = '';
       if (state.paymentMethod === 'card') {
         const cardName = document.getElementById('card-holder-name').value.trim();
@@ -1044,7 +1131,6 @@
         paymentSummaryLabel = `${provider} (${mobileNum})`;
       }
 
-      // 3. Simulate Payment Gateway Processing
       submitBtn.disabled = true;
       submitBtn.textContent = 'Processing Payment...';
       statusBox.className = 'bg-amber-50 border border-amber-300 text-amber-900 text-xs p-3.5 mb-4';
@@ -1063,12 +1149,13 @@
         );
       }
 
-      // 4. Record Confirmed Order in MySQL Database
       const items = state.cart.map(entry => {
         const prod = PRODUCTS.find(p => p.id === entry.productId);
         return {
           product_id: entry.productId,
+          product_name: prod ? prod.name : 'Botanical Item',
           quantity: entry.qty,
+          unit_price: prod ? prod.price : 0,
           price: prod ? prod.price : 0
         };
       });
@@ -1077,29 +1164,37 @@
       const total_amount = subtotal + shipping;
       const fullDeliveryAddress = `${streetAddress}, ${city}${customerPhone ? ' (Tel: ' + customerPhone + ')' : ''}`;
 
-      let orderIdDisplay = 'GG-' + Math.floor(1000 + Math.random() * 9000);
-      try {
-        const res = await fetch(`${API_BASE_URL}/api/orders`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            user_id: state.user ? state.user.user_id : null,
-            customer_name: customerName,
-            email: customerEmail,
-            delivery_address: fullDeliveryAddress,
-            total_amount,
-            items
-          })
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Pay & Confirm Order';
-          return showCheckoutError(data.error || 'Could not record order in database.');
+      const orderPayload = {
+        user_id: state.user ? state.user.user_id : null,
+        customer_name: customerName,
+        email: customerEmail,
+        delivery_address: fullDeliveryAddress,
+        total_amount,
+        items
+      };
+
+      let orderIdDisplay = '';
+      if (IS_LOCALHOST) {
+        try {
+          const res = await fetch(`${API_BASE_URL}/api/orders`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(orderPayload)
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Pay & Confirm Order';
+            return showCheckoutError(data.error || 'Could not record order in database.');
+          }
+          orderIdDisplay = `#${data.order_id}`;
+        } catch (err) {
+          const localId = saveOrderLocally(orderPayload, items);
+          orderIdDisplay = `#${localId}`;
         }
-        if (data.order_id) orderIdDisplay = `#${data.order_id}`;
-      } catch (err) {
-        console.warn('Offline checkout receipt generated:', err);
+      } else {
+        const localId = saveOrderLocally(orderPayload, items);
+        orderIdDisplay = `#${localId}`;
       }
 
       submitBtn.disabled = false;
@@ -1107,7 +1202,6 @@
       statusBox.className = 'bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs p-3.5 mb-4';
       statusBox.textContent = 'Payment approved! Generating your confirmation receipt...';
 
-      // 5. Generate Official Payment Confirmation Receipt Modal
       const txnRef = 'TXN-' + Date.now().toString().slice(-8);
       const timestamp = new Date().toLocaleString();
 
@@ -1237,14 +1331,14 @@
     // ==================== PRODUCT CARD ====================
     function renderProductCard(product, compact = false) {
       const avail = getAvailabilityInfo(product);
-      const primaryImg = product.gallery[0] || '/images/body-lotion.jpg';
+      const primaryImg = product.gallery[0] || 'images/body-lotion.jpg';
 
       return `
         <article class="product-card group flex flex-col bg-white/60 border border-ink/10 p-3.5 transition-shadow hover:shadow-md">
           <div onclick="openProductDetail(${product.id})" class="product-studio-box aspect-[4/4.2] w-full flex items-center justify-center mb-4 cursor-pointer">
             <img
               src="${primaryImg}"
-              onerror="this.src='/images/body-lotion.jpg'"
+              onerror="this.src='images/body-lotion.jpg'"
               alt="${product.name}"
               loading="lazy"
               class="w-full h-full object-cover object-center ${!avail.available ? 'opacity-60 grayscale-[35%]' : ''}"
@@ -1328,7 +1422,7 @@
                 <div class="lg:col-span-7">
                   <div class="overflow-hidden bg-[#F6C5D0] shadow-xs">
                     <img
-                      src="/images/hero-logo.png"
+                      src="images/hero-logo.png"
                       onerror="this.src='https://images.unsplash.com/photo-1596755389378-c31d21fd1273?auto=format&fit=crop&w=1200&q=85'"
                       alt="Glow & Grace Beauty Store — Your Beauty, Your Confidence."
                       class="w-full h-auto max-h-[430px] object-cover block"
@@ -1362,14 +1456,14 @@
               <h2 class="font-serif text-3xl text-ink mb-8">Shop by Ritual</h2>
               <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
                 ${[
-                  { label: 'Face', sub: 'Serums, Masques & Eye Care', img: '/images/eye-creme.jpg' },
-                  { label: 'Body', sub: 'Botanical Washes & Lotions', img: '/images/body-wash.jpg' },
-                  { label: 'Home', sub: 'Soy Candles & Silk', img: '/images/aroma-candle.jpg' },
-                  { label: 'Supplements', sub: 'Inside-Out Skin Nutrition', img: '/images/supplements.jpg' }
+                  { label: 'Face', sub: 'Serums, Masques & Eye Care', img: 'images/eye-creme.jpg' },
+                  { label: 'Body', sub: 'Botanical Washes & Lotions', img: 'images/body-wash.jpg' },
+                  { label: 'Home', sub: 'Soy Candles & Silk', img: 'images/aroma-candle.jpg' },
+                  { label: 'Supplements', sub: 'Inside-Out Skin Nutrition', img: 'images/supplements.jpg' }
                 ].map(tile => `
                   <div onclick="navigateTo('shop', '${tile.label}')" class="group cursor-pointer bg-white border border-ink/10 p-4 hover:shadow-md transition-shadow">
                     <div class="aspect-square bg-studio overflow-hidden mb-3">
-                      <img src="${tile.img}" onerror="this.src='/images/body-lotion.jpg'" alt="${tile.label}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                      <img src="${tile.img}" onerror="this.src='images/body-lotion.jpg'" alt="${tile.label}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                     </div>
                     <h3 class="text-base font-medium text-ink">${tile.label}</h3>
                     <p class="text-xs text-ink/60 mt-0.5">${tile.sub}</p>
@@ -1558,7 +1652,7 @@
                   <img
                     id="detail-main-image"
                     src="${activeImg}"
-                    onerror="this.src='/images/body-lotion.jpg'"
+                    onerror="this.src='images/body-lotion.jpg'"
                     alt="${product.name}"
                     class="w-full h-full object-cover"
                   />
@@ -1570,7 +1664,7 @@
                       onclick="selectProductGalleryImage(${idx})"
                       class="detail-thumb-btn aspect-square bg-studio border border-ink/15 overflow-hidden ${idx === state.activeGalleryIndex ? 'ring-2 ring-ink' : 'opacity-75 hover:opacity-100'}"
                     >
-                      <img src="${imgUrl}" onerror="this.src='/images/body-lotion.jpg'" alt="${product.name} view ${idx + 1}" class="w-full h-full object-cover" />
+                      <img src="${imgUrl}" onerror="this.src='images/body-lotion.jpg'" alt="${product.name} view ${idx + 1}" class="w-full h-full object-cover" />
                     </button>
                   `).join('')}
                 </div>
@@ -1698,6 +1792,7 @@
       const subtotal = cartDetails.reduce((sum, entry) => sum + (entry.product.price * entry.qty), 0);
       const shipping = subtotal > 0 && subtotal < 60 ? 5.00 : 0;
       const grandTotal = subtotal + shipping;
+      const userDisplay = state.user ? (state.user.full_name || state.user.username || '') : '';
 
       return `
         <div class="view-transition bg-blush/65 min-h-[75vh] pt-8 sm:pt-14 pb-24 px-5 sm:px-10 lg:px-14">
@@ -1719,7 +1814,6 @@
               </div>
             ` : `
               <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                <!-- Left Column: Cart Items + Order Summary -->
                 <div class="lg:col-span-6 space-y-6">
                   <div class="bg-cream border border-ink/15 p-6 sm:p-8 divide-y divide-ink/15">
                     <h2 class="font-serif text-2xl text-ink pb-4">Your Bag (${state.cart.reduce((s, i) => s + i.qty, 0)} Items)</h2>
@@ -1727,7 +1821,7 @@
                       <div class="py-5 first:pt-4 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div class="flex items-center space-x-4">
                           <div onclick="openProductDetail(${product.id})" class="w-16 h-16 bg-studio overflow-hidden cursor-pointer shrink-0 border border-ink/10">
-                            <img src="${product.gallery[0]}" onerror="this.src='/images/body-lotion.jpg'" alt="${product.name}" class="w-full h-full object-cover" />
+                            <img src="${product.gallery[0]}" onerror="this.src='images/body-lotion.jpg'" alt="${product.name}" class="w-full h-full object-cover" />
                           </div>
                           <div>
                             <button onclick="openProductDetail(${product.id})" class="text-sm font-medium text-ink hover:opacity-70 text-left">
@@ -1753,7 +1847,6 @@
                     `).join('')}
                   </div>
 
-                  <!-- Order Summary Totals Box -->
                   <div class="bg-cream border border-ink/15 p-6 sm:p-8">
                     <h2 class="font-serif text-2xl text-ink mb-4">Order Summary</h2>
                     <div class="space-y-2.5 text-sm">
@@ -1773,10 +1866,8 @@
                   </div>
                 </div>
 
-                <!-- Right Column: 8. Checkout Details + 9. Payment Systems -->
                 <div class="lg:col-span-6 bg-cream border border-ink/15 p-6 sm:p-8">
                   <form onsubmit="handleCheckoutSubmit(event)" novalidate class="space-y-6">
-                    <!-- Step 1: Customer Details & Delivery Address -->
                     <div>
                       <h2 class="font-serif text-2xl text-ink mb-1">1. Customer &amp; Delivery Details</h2>
                       <p class="text-xs text-ink/65 mb-4">Enter your contact details and shipping destination.</p>
@@ -1784,7 +1875,7 @@
                       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-3.5">
                         <div>
                           <label class="block text-xs uppercase tracking-wider text-ink/70 mb-1">Full Name *</label>
-                          <input type="text" id="checkout-name" required value="${state.user ? state.user.full_name : ''}" placeholder="Jane Doe" class="w-full bg-white px-3.5 py-2.5 text-sm border border-ink/20 focus:border-ink focus:outline-none" />
+                          <input type="text" id="checkout-name" required value="${userDisplay}" placeholder="Jane Doe" class="w-full bg-white px-3.5 py-2.5 text-sm border border-ink/20 focus:border-ink focus:outline-none" />
                         </div>
                         <div>
                           <label class="block text-xs uppercase tracking-wider text-ink/70 mb-1">Email Address *</label>
@@ -1809,12 +1900,10 @@
                       </div>
                     </div>
 
-                    <!-- Step 2: Payment Systems (Card & Mobile Money) -->
                     <div class="pt-5 border-t border-ink/15">
                       <h2 class="font-serif text-2xl text-ink mb-1">2. Payment Method</h2>
                       <p class="text-xs text-ink/65 mb-4">Select your preferred payment option below.</p>
 
-                      <!-- Payment Option Selector -->
                       <div class="flex gap-3 mb-5">
                         <button
                           type="button"
@@ -1834,7 +1923,6 @@
                         </button>
                       </div>
 
-                      <!-- Card Payment Simulation Fields -->
                       <div id="payment-fields-card" class="${state.paymentMethod === 'card' ? '' : 'hidden'} space-y-3.5 bg-white border border-ink/15 p-4">
                         <div>
                           <label class="block text-xs uppercase tracking-wider text-ink/70 mb-1">Cardholder Name</label>
@@ -1856,7 +1944,6 @@
                         </div>
                       </div>
 
-                      <!-- Mobile Money Simulation Fields -->
                       <div id="payment-fields-mobile" class="${state.paymentMethod === 'mobile_money' ? '' : 'hidden'} space-y-3.5 bg-white border border-ink/15 p-4">
                         <div>
                           <label class="block text-xs uppercase tracking-wider text-ink/70 mb-1">Mobile Money Network</label>
@@ -1878,14 +1965,12 @@
                         </div>
                       </div>
 
-                      <!-- Demo Toggle to Test Unsuccessful Payment Message -->
                       <label class="flex items-center space-x-2 mt-3 text-xs text-ink/70 cursor-pointer select-none">
                         <input type="checkbox" id="simulate-payment-fail" class="accent-ink" />
                         <span>Simulate declined / unsuccessful payment (for testing error handling)</span>
                       </label>
                     </div>
 
-                    <!-- Payment Status / Error Banner -->
                     <div id="payment-status-banner" class="hidden"></div>
 
                     <button type="submit" id="checkout-submit-btn" class="w-full bg-ink text-cream py-4 text-xs uppercase tracking-widest hover:bg-espresso transition-colors">
@@ -1926,17 +2011,17 @@
             <h1 class="font-serif text-4xl sm:text-5xl text-ink mb-10">Research, Rituals &amp; Botanicals</h1>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
               <article class="bg-white border border-ink/10 p-5">
-                <img src="/images/salt.jpg" onerror="this.src='/images/body-lotion.jpg'" alt="Marine Minerals" class="w-full aspect-[4/3] object-cover mb-4" />
+                <img src="images/salt.jpg" onerror="this.src='images/body-lotion.jpg'" alt="Marine Minerals" class="w-full aspect-[4/3] object-cover mb-4" />
                 <h2 class="text-lg font-medium mb-2">Why cold-pressed sea kelp transforms stressed skin</h2>
                 <p class="text-sm text-ink/75">Exploring trace electrolytes and cellular hydration retention.</p>
               </article>
               <article class="bg-white border border-ink/10 p-5">
-                <img src="/images/facial-lifting-tool.jpg" onerror="this.src='/images/body-lotion.jpg'" alt="Gua Sha Ritual" class="w-full aspect-[4/3] object-cover mb-4" />
+                <img src="images/facial-lifting-tool.jpg" onerror="this.src='images/body-lotion.jpg'" alt="Gua Sha Ritual" class="w-full aspect-[4/3] object-cover mb-4" />
                 <h2 class="text-lg font-medium mb-2">Three-minute morning lymphatic drainage</h2>
                 <p class="text-sm text-ink/75">Using Nephrite jade to release facial tension and boost glow.</p>
               </article>
               <article class="bg-white border border-ink/10 p-5">
-                <img src="/images/aroma-candle.jpg" onerror="this.src='/images/body-lotion.jpg'" alt="Evening Wind Down" class="w-full aspect-[4/3] object-cover mb-4" />
+                <img src="images/aroma-candle.jpg" onerror="this.src='images/body-lotion.jpg'" alt="Evening Wind Down" class="w-full aspect-[4/3] object-cover mb-4" />
                 <h2 class="text-lg font-medium mb-2">Designing an evening wind-down ritual</h2>
                 <p class="text-sm text-ink/75">Pairing botanical aromatherapy with overnight barrier repair.</p>
               </article>
@@ -1952,7 +2037,7 @@
           <div class="max-w-[1200px] mx-auto">
             <div class="border-b border-ink/20 pb-6 mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
-                <p class="text-xs uppercase tracking-[0.2em] text-ink/60 mb-2">MySQL Live Records</p>
+                <p class="text-xs uppercase tracking-[0.2em] text-ink/60 mb-2">${IS_LOCALHOST ? 'MySQL Live Records' : 'Saved Order Records'}</p>
                 <h1 class="font-serif text-3xl sm:text-4xl text-ink">Order History</h1>
               </div>
               <button onclick="loadOrdersFromBackend()" class="text-xs uppercase tracking-wider border border-ink/40 px-4 py-2 hover:bg-ink hover:text-cream transition-colors self-start sm:self-auto">
@@ -1962,7 +2047,7 @@
 
             ${ORDERS.length === 0 ? `
               <div class="bg-blush/40 p-12 text-center border border-ink/10">
-                <p class="text-base font-light text-ink/80 mb-6">No orders found in the database yet.</p>
+                <p class="text-base font-light text-ink/80 mb-6">No orders found yet.</p>
                 <button onclick="navigateTo('shop')" class="editorial-link">Start Shopping</button>
               </div>
             ` : `

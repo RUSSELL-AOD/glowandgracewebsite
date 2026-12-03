@@ -19,16 +19,23 @@ app.use(express.static(path.join(__dirname, '../public')));
 
 // 2. Auto-configure status & role columns and seed default Admin user
 (async () => {
-  try {
-    await db.query("ALTER TABLE orders ADD COLUMN status VARCHAR(32) DEFAULT 'Processing'");
-  } catch (err) {
-    // Column already exists
+  const alterQueries = [
+    "ALTER TABLE orders ADD COLUMN user_id INT NULL",
+    "ALTER TABLE orders ADD COLUMN customer_name VARCHAR(120) DEFAULT 'Guest Customer'",
+    "ALTER TABLE orders ADD COLUMN email VARCHAR(150) DEFAULT 'guest@glowandgrace.com'",
+    "ALTER TABLE orders ADD COLUMN delivery_address TEXT",
+    "ALTER TABLE orders ADD COLUMN status VARCHAR(32) DEFAULT 'Processing'",
+    "ALTER TABLE users ADD COLUMN role VARCHAR(20) DEFAULT 'customer'"
+  ];
+
+  for (const sql of alterQueries) {
+    try {
+      await db.query(sql);
+    } catch (err) {
+      // Column already exists
+    }
   }
-  try {
-    await db.query("ALTER TABLE users ADD COLUMN role VARCHAR(20) DEFAULT 'customer'");
-  } catch (err) {
-    // Column already exists
-  }
+
   try {
     const [admins] = await db.query("SELECT user_id FROM users WHERE email = 'admin@glowandgrace.com'");
     if (admins.length === 0) {
@@ -52,7 +59,7 @@ function requireAdmin(req, res, next) {
   next();
 }
 
-// ==================== PRODUCTS & INVENTORY ROUTES (ADMIN PROTECTED) ====================
+// ==================== PRODUCTS & INVENTORY ROUTES ====================
 
 // GET /api/products — Public catalogue
 app.get('/api/products', async (req, res) => {
@@ -221,7 +228,7 @@ app.post('/api/users/login', async (req, res) => {
 app.post('/api/orders', async (req, res) => {
   const { user_id, customer_name, customer_email, email, shipping_address, delivery_address, total_amount: clientTotal, items } = req.body;
 
-  const finalEmail = email || customer_email || 'guest@glowandbeauty.com';
+  const finalEmail = email || customer_email || 'guest@glowandgrace.com';
   const finalAddress = delivery_address || shipping_address || 'Standard Delivery';
   const finalName = customer_name || 'Guest Customer';
 
@@ -288,6 +295,7 @@ app.post('/api/orders', async (req, res) => {
     }
 
     await connection.commit();
+    console.log(`Order #${orderId} placed by ${finalEmail} ($${finalTotal.toFixed(2)})`);
     res.status(201).json({
       message: 'Order placed successfully!',
       order_id: orderId,
@@ -296,27 +304,58 @@ app.post('/api/orders', async (req, res) => {
     });
   } catch (err) {
     await connection.rollback();
-    console.error('Checkout error:', err);
+    console.error('Checkout error:', err.message);
     res.status(400).json({ error: err.message || 'Checkout transaction failed.' });
   } finally {
     connection.release();
   }
 });
 
-// GET /api/orders — Retrieve orders
+// GET /api/orders — Retrieve all orders for Admin, or only the logged-in user's orders
 app.get('/api/orders', async (req, res) => {
+  const isAdmin = req.headers['x-user-role'] === 'admin';
+  const userId = req.query.user_id ? Number(req.query.user_id) : null;
+  const email = req.query.email ? String(req.query.email).trim().toLowerCase() : '';
+
   try {
-    const [orders] = await db.query('SELECT * FROM orders ORDER BY order_id DESC');
-    const [items] = await db.query(`
-      SELECT oi.order_id, oi.quantity, oi.unit_price, p.product_name
-      FROM order_items oi
-      JOIN products p ON oi.product_id = p.product_id
-    `);
+    let orders = [];
+
+    if (isAdmin) {
+      [orders] = await db.query(
+        'SELECT order_id, user_id, customer_name, email, delivery_address, total_amount, order_date, status FROM orders ORDER BY order_id DESC'
+      );
+    } else if (userId && email) {
+      [orders] = await db.query(
+        'SELECT order_id, user_id, customer_name, email, delivery_address, total_amount, order_date, status FROM orders WHERE user_id = ? OR LOWER(email) = ? ORDER BY order_id DESC',
+        [userId, email]
+      );
+    } else if (email) {
+      [orders] = await db.query(
+        'SELECT order_id, user_id, customer_name, email, delivery_address, total_amount, order_date, status FROM orders WHERE LOWER(email) = ? ORDER BY order_id DESC',
+        [email]
+      );
+    } else if (userId) {
+      [orders] = await db.query(
+        'SELECT order_id, user_id, customer_name, email, delivery_address, total_amount, order_date, status FROM orders WHERE user_id = ? ORDER BY order_id DESC',
+        [userId]
+      );
+    } else {
+      return res.json([]);
+    }
 
     const itemsByOrder = {};
-    for (const item of items) {
-      if (!itemsByOrder[item.order_id]) itemsByOrder[item.order_id] = [];
-      itemsByOrder[item.order_id].push(item);
+    try {
+      const [items] = await db.query(`
+        SELECT oi.order_id, oi.quantity, oi.unit_price, p.product_name
+        FROM order_items oi
+        LEFT JOIN products p ON oi.product_id = p.product_id
+      `);
+      for (const item of items) {
+        if (!itemsByOrder[item.order_id]) itemsByOrder[item.order_id] = [];
+        itemsByOrder[item.order_id].push(item);
+      }
+    } catch (itemErr) {
+      console.warn('Order items lookup warning:', itemErr.message);
     }
 
     const detailedOrders = orders.map(order => ({
@@ -325,9 +364,10 @@ app.get('/api/orders', async (req, res) => {
       items: itemsByOrder[order.order_id] || []
     }));
 
+    console.log(`GET /api/orders -> role=${isAdmin ? 'admin' : 'customer'} userId=${userId} email=${email} -> ${detailedOrders.length} order(s)`);
     res.json(detailedOrders);
   } catch (err) {
-    console.error('Error fetching orders:', err);
+    console.error('Error fetching orders:', err.message);
     res.status(500).json({ error: 'Failed to load order history.' });
   }
 });
@@ -345,7 +385,7 @@ app.patch('/api/orders/:id/status', requireAdmin, async (req, res) => {
     await db.query('UPDATE orders SET status = ? WHERE order_id = ?', [status, orderId]);
     res.json({ message: `Order #${orderId} updated to ${status}.`, status });
   } catch (err) {
-    console.error('Status update error:', err);
+    console.error('Status update error:', err.message);
     res.status(500).json({ error: 'Failed to update order status.' });
   }
 });

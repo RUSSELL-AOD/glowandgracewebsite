@@ -66,7 +66,12 @@
 </head>
 <body class="min-h-screen flex flex-col selection:bg-blush selection:text-ink">
 
-  <!-- ==================== 1. HOMEPAGE LOGO & NAVIGATION MENU ==================== -->
+  <!-- ==================== 12. PROMOTIONAL ANNOUNCEMENT BANNER ==================== -->
+  <div id="promo-banner" class="bg-espresso text-cream text-xs py-2.5 px-4 text-center tracking-wide">
+    <!-- Populated dynamically with active discount codes -->
+  </div>
+
+  <!-- ==================== 1. GLOBAL NAVIGATION HEADER ==================== -->
   <header id="main-header" class="sticky top-0 z-40 transition-colors duration-300 bg-cream/95 backdrop-blur-xs border-b border-ink/10">
     <div class="max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-14 h-20 flex items-center justify-between">
       <!-- Website Logo and Branding -->
@@ -80,12 +85,13 @@
       </button>
 
       <!-- Desktop Navigation Menu -->
-      <nav class="hidden md:flex items-center space-x-9 text-sm tracking-wide text-ink">
+      <nav class="hidden md:flex items-center space-x-8 text-sm tracking-wide text-ink">
         <button onclick="navigateTo('home')" id="nav-home" class="hover:opacity-65 transition-opacity py-1 border-b border-transparent">Home</button>
         <button onclick="navigateTo('shop')" id="nav-shop" class="hover:opacity-65 transition-opacity py-1 border-b border-transparent">Shop</button>
         <button onclick="navigateTo('learn')" id="nav-learn" class="hover:opacity-65 transition-opacity py-1 border-b border-transparent">Learn</button>
         <button onclick="navigateTo('journal')" id="nav-journal" class="hover:opacity-65 transition-opacity py-1 border-b border-transparent">Journal</button>
         <button onclick="navigateTo('orders')" id="nav-orders" class="hover:opacity-65 transition-opacity py-1 border-b border-transparent">Orders</button>
+        <button onclick="navigateTo('admin')" id="nav-admin" class="hover:opacity-65 transition-opacity py-1 border-b border-transparent text-terracotta font-medium">Admin</button>
       </nav>
 
       <!-- Right Utility Actions -->
@@ -138,6 +144,7 @@
       <button onclick="navigateTo('learn'); toggleMobileMenu()" class="block w-full text-left text-base py-1">Learn</button>
       <button onclick="navigateTo('journal'); toggleMobileMenu()" class="block w-full text-left text-base py-1">Journal</button>
       <button onclick="navigateTo('orders'); toggleMobileMenu()" class="block w-full text-left text-base py-1">Orders</button>
+      <button onclick="navigateTo('admin'); toggleMobileMenu()" class="block w-full text-left text-base py-1 font-medium text-terracotta">Admin Inventory &amp; Promos</button>
       <div class="pt-3 border-t border-ink/10">
         <button id="mobile-auth-btn" onclick="openLoginModal(); toggleMobileMenu()" class="text-sm underline underline-offset-4">Account Login</button>
       </div>
@@ -174,8 +181,8 @@
         <button onclick="navigateTo('home')" class="text-left hover:opacity-65 w-fit">Home</button>
         <button onclick="navigateTo('shop')" class="text-left hover:opacity-65 w-fit">Shop Catalogue</button>
         <button onclick="navigateTo('learn')" class="text-left hover:opacity-65 w-fit">Our Philosophy</button>
-        <button onclick="navigateTo('journal')" class="text-left hover:opacity-65 w-fit">Journal</button>
-        <button onclick="navigateTo('orders')" class="text-left hover:opacity-65 w-fit">Order History</button>
+        <button onclick="navigateTo('orders')" class="text-left hover:opacity-65 w-fit">Order Tracking</button>
+        <button onclick="navigateTo('admin')" class="text-left hover:opacity-65 w-fit">Admin Dashboard</button>
       </div>
 
       <div class="md:col-span-3 flex flex-col space-y-2 text-sm">
@@ -192,7 +199,6 @@
     <div class="bg-cream max-w-md w-full p-8 sm:p-10 shadow-2xl relative" onclick="event.stopPropagation()">
       <button onclick="closeLoginModal()" class="absolute top-4 right-4 text-xl text-ink hover:opacity-65" aria-label="Close">&times;</button>
 
-      <!-- Mode Tabs -->
       <div class="flex space-x-6 border-b border-ink/15 pb-3 mb-6 text-sm">
         <button id="auth-tab-login" onclick="switchAuthMode('login')" class="font-semibold text-ink border-b-2 border-ink pb-3 -mb-[13px]">
           Sign In
@@ -202,7 +208,6 @@
         </button>
       </div>
 
-      <!-- Sign In Form -->
       <form id="login-form" onsubmit="handleLoginSubmit(event)" novalidate class="space-y-4">
         <p class="text-xs text-ink/70 mb-3">Sign in to manage your Glow &amp; Grace skincare rituals and orders.</p>
         <div>
@@ -213,25 +218,17 @@
           <label for="login-password" class="block text-xs uppercase tracking-wider text-ink/70 mb-1.5">Password</label>
           <div class="relative">
             <input type="password" id="login-password" required placeholder="Enter your password" class="w-full bg-white pl-4 pr-16 py-3 text-sm border border-ink/20 focus:border-ink focus:outline-none" />
-            <button
-              type="button"
-              onclick="togglePasswordVisibility('login-password', this)"
-              class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-ink/65 hover:text-ink px-1.5 py-1"
-              aria-label="Toggle password visibility"
-            >
+            <button type="button" onclick="togglePasswordVisibility('login-password', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-ink/65 hover:text-ink px-1.5 py-1">
               Show
             </button>
           </div>
         </div>
-
         <div id="auth-error-msg" class="hidden bg-red-50 border border-red-300 text-red-800 text-xs px-3.5 py-2.5"></div>
-
-        <button type="submit" id="login-submit-btn" class="w-full bg-ink text-cream py-3.5 text-sm tracking-wide hover:bg-espresso transition-colors mt-2">
+        <button type="submit" class="w-full bg-ink text-cream py-3.5 text-sm tracking-wide hover:bg-espresso transition-colors mt-2">
           Sign In
         </button>
       </form>
 
-      <!-- Create Account Form -->
       <form id="register-form" onsubmit="handleRegisterSubmit(event)" novalidate class="space-y-4 hidden">
         <p class="text-xs text-ink/70 mb-3">Create a Glow &amp; Grace customer account to save orders and speed up checkout.</p>
         <div>
@@ -246,20 +243,13 @@
           <label for="reg-password" class="block text-xs uppercase tracking-wider text-ink/70 mb-1.5">Password (min. 6 characters)</label>
           <div class="relative">
             <input type="password" id="reg-password" required placeholder="Create a secure password" class="w-full bg-white pl-4 pr-16 py-3 text-sm border border-ink/20 focus:border-ink focus:outline-none" />
-            <button
-              type="button"
-              onclick="togglePasswordVisibility('reg-password', this)"
-              class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-ink/65 hover:text-ink px-1.5 py-1"
-              aria-label="Toggle password visibility"
-            >
+            <button type="button" onclick="togglePasswordVisibility('reg-password', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-ink/65 hover:text-ink px-1.5 py-1">
               Show
             </button>
           </div>
         </div>
-
         <div id="reg-error-msg" class="hidden bg-red-50 border border-red-300 text-red-800 text-xs px-3.5 py-2.5"></div>
-
-        <button type="submit" id="reg-submit-btn" class="w-full bg-ink text-cream py-3.5 text-sm tracking-wide hover:bg-espresso transition-colors mt-2">
+        <button type="submit" class="w-full bg-ink text-cream py-3.5 text-sm tracking-wide hover:bg-espresso transition-colors mt-2">
           Create Account
         </button>
       </form>
@@ -277,7 +267,7 @@
 
       <div class="flex flex-col sm:flex-row gap-3">
         <button onclick="viewOrdersAfterCheckout()" class="flex-1 border border-ink text-ink py-3 text-xs uppercase tracking-widest hover:bg-ink hover:text-cream transition-colors">
-          View Order History
+          Track Order Status
         </button>
         <button onclick="completeOrderReset()" class="flex-1 bg-ink text-cream py-3 text-xs uppercase tracking-widest hover:bg-espresso transition-colors">
           Continue Shopping
@@ -292,15 +282,16 @@
   <!-- ==================== APPLICATION DATA & LOGIC ==================== -->
   <script>
     const IS_LOCALHOST = ['localhost', '127.0.0.1'].includes(window.location.hostname);
-    const API_BASE_URL = IS_LOCALHOST ? 'http://localhost:3000' : '';
+    // Optional: Paste your deployed Render URL below if hosting backend in the cloud
+    const LIVE_API_URL = '';
+    const API_BASE_URL = IS_LOCALHOST ? 'http://localhost:3000' : LIVE_API_URL;
 
-    // All local assets use relative "images/..." paths (no leading "/") for GitHub Pages compatibility
     const PRODUCT_META = {
       'Body Wash': {
         category: 'Body', featured: true, popularity: 98, rating: 4.9,
         desc: 'A restorative botanical cleanser enriched with sea kelp, bergamot peel, and soothing oat amino acids that gently purifies without stripping essential lipids.',
         specs: { 'Volume': '300 ml / 10.1 fl oz', 'Skin Type': 'All Skin Types, Sensitive', 'Key Actives': 'Sea Kelp Extract, Oat Amino Acids, Bergamot', 'pH Level': '5.1 (Barrier-Balanced)', 'Packaging': 'Recyclable Amber Apothecary Glass' },
-        gallery: ['images/body-wash.jpg', 'https://images.unsplash.com/photo-1556228578-8c89e6adf883?auto=format&fit=crop&w=900&q=85', 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85'],
+        gallery: ['images/body-wash.jpg', 'https://images.unsplash.com/photo-1556228578-8c89e6adf883?auto=format&fit=crop&w=900&q=85'],
         reviews: [
           { author: 'Amara N.', rating: 5, date: '2 weeks ago', comment: 'Leaves skin feeling silky and hydrated right out of the shower. The subtle bergamot scent is calming.' },
           { author: 'Tariro M.', rating: 5, date: '1 month ago', comment: 'Zero tightness even on dry winter skin. Worth every cent.' }
@@ -309,8 +300,8 @@
       'Body Lotion': {
         category: 'Body', featured: true, popularity: 96, rating: 4.8,
         desc: 'Lightweight daily hydration formulated with cold-pressed meadowfoam seed oil, raw shea butter, and plant-derived squalane for 24-hour softness.',
-        specs: { 'Volume': '200 ml / 6.7 fl oz', 'Skin Type': 'Normal to Dry', 'Key Actives': 'Meadowfoam Seed Oil, Squalane, Shea Butter', 'Finish': 'Fast-Absorbing Velvety Matte', 'Shelf Life': '12 Months After Opening' },
-        gallery: ['images/body-lotion.jpg', 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=900&q=85', 'https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?auto=format&fit=crop&w=900&q=85'],
+        specs: { 'Volume': '200 ml / 6.7 fl oz', 'Skin Type': 'Normal to Dry', 'Key Actives': 'Meadowfoam Seed Oil, Squalane, Shea Butter', 'Finish': 'Fast-Absorbing Velvety Matte' },
+        gallery: ['images/body-lotion.jpg', 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=900&q=85'],
         reviews: [
           { author: 'Chiedza K.', rating: 5, date: '3 weeks ago', comment: 'Absorbs in seconds with no greasy residue so you can get dressed immediately.' }
         ]
@@ -318,8 +309,8 @@
       'Eye Creme': {
         category: 'Face', featured: true, popularity: 95, rating: 4.9,
         desc: 'Targeted multi-peptide and green-coffee caffeine eye treatment engineered to visibly brighten dark circles and firm delicate under-eye contours.',
-        specs: { 'Volume': '30 ml / 1.0 fl oz', 'Skin Type': 'All Skin Types', 'Key Actives': 'Tri-Peptide Complex, 2% Caffeine, Niacinamide', 'Testing': 'Ophthalmologist & Dermatologist Tested', 'Fragrance': '100% Fragrance-Free' },
-        gallery: ['images/eye-creme.jpg', 'https://images.unsplash.com/photo-1596755389378-c31d21fd1273?auto=format&fit=crop&w=900&q=85', 'https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=900&q=85'],
+        specs: { 'Volume': '30 ml / 1.0 fl oz', 'Skin Type': 'All Skin Types', 'Key Actives': 'Tri-Peptide Complex, 2% Caffeine, Niacinamide', 'Fragrance': '100% Fragrance-Free' },
+        gallery: ['images/eye-creme.jpg', 'https://images.unsplash.com/photo-1596755389378-c31d21fd1273?auto=format&fit=crop&w=900&q=85'],
         reviews: [
           { author: 'Rumbidzai T.', rating: 5, date: '1 week ago', comment: 'Noticeably depuffs tired mornings within ten minutes.' }
         ]
@@ -327,47 +318,43 @@
       'Hydrating Masque': {
         category: 'Face', featured: false, popularity: 89, rating: 4.7,
         desc: 'Concentrated moisture barrier stick infused with snow mushroom extract and bio-fermented hyaluronic acid for deep overnight replenishment.',
-        specs: { 'Net Weight': '60 g / 2.1 oz', 'Skin Type': 'Dehydrated & Combination', 'Key Actives': 'Tremella Snow Mushroom, Hyaluronic Acid', 'Application': 'No-Mess Twist Balm Stick', 'Origin': 'Formulated in Sweden' },
-        gallery: ['images/hydrating-mask.jpg', 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85'],
-        reviews: [
-          { author: 'Nadia P.', rating: 5, date: '1 month ago', comment: 'So convenient for travel and post-flight hydration.' }
-        ]
+        specs: { 'Net Weight': '60 g / 2.1 oz', 'Skin Type': 'Dehydrated & Combination', 'Key Actives': 'Tremella Snow Mushroom, Hyaluronic Acid' },
+        gallery: ['images/hydrating-mask.jpg'],
+        reviews: [{ author: 'Nadia P.', rating: 5, date: '1 month ago', comment: 'So convenient for travel and post-flight hydration.' }]
       },
       'Face Masque': {
         category: 'Face', featured: false, popularity: 94, rating: 4.9,
         desc: 'Artisanal French pink clay and raw wildflower honey treatment that gently draws out congestion while replenishing essential skin lipids.',
-        specs: { 'Volume': '60 ml / 2.0 fl oz', 'Skin Type': 'Combination, Oily & Sensitive', 'Key Actives': 'French Kaolin Pink Clay, Raw Honey, Rosehip', 'Usage': '1–2 Times Weekly (10 mins)', 'Cruelty-Free': 'Leaping Bunny Certified' },
-        gallery: ['images/face-mask.jpg', 'https://images.unsplash.com/photo-1596755389378-c31d21fd1273?auto=format&fit=crop&w=900&q=85'],
-        reviews: [
-          { author: 'Kudzai M.', rating: 5, date: '5 days ago', comment: 'Never dries hard or cracks like standard clay masks—skin glows right after rinsing.' }
-        ]
+        specs: { 'Volume': '60 ml / 2.0 fl oz', 'Skin Type': 'Combination, Oily & Sensitive', 'Key Actives': 'French Kaolin Pink Clay, Raw Honey, Rosehip' },
+        gallery: ['images/face-mask.jpg'],
+        reviews: [{ author: 'Kudzai M.', rating: 5, date: '5 days ago', comment: 'Never dries hard or cracks like standard clay masks—skin glows right after rinsing.' }]
       },
       'Salt Soak': {
         category: 'Body', featured: false, popularity: 87, rating: 4.8,
         desc: 'Mineral-rich Himalayan pink salt and magnesium Epsom crystal bath infusion scented with wild lavender and eucalyptus leaf.',
-        specs: { 'Net Weight': '320 g / 11.3 oz', 'Key Minerals': 'Magnesium Sulfate, 84 Trace Minerals', 'Essential Oils': 'French Lavender, Eucalyptus Globulus', 'Servings': '6–8 Full Baths', 'Packaging': 'Refillable Frosted Jar' },
-        gallery: ['images/salt.jpg', 'https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&w=900&q=85'],
+        specs: { 'Net Weight': '320 g / 11.3 oz', 'Key Minerals': 'Magnesium Sulfate, 84 Trace Minerals' },
+        gallery: ['images/salt.jpg'],
         reviews: []
       },
       'Aroma Candle': {
         category: 'Home', featured: false, popularity: 91, rating: 4.9,
         desc: 'Hand-poured coconut and soy wax candle in reusable frosted glass with grounding notes of Hinoki cypress, wild fig, and sea salt.',
-        specs: { 'Net Weight': '220 g / 7.7 oz', 'Wax Blend': '100% Coconut & Non-GMO Soy Wax', 'Burn Time': 'Approx. 55 Hours', 'Wick': 'Unbleached Braided Cotton', 'Scent Profile': 'Hinoki Wood, Green Fig, Sea Salt' },
-        gallery: ['images/aroma-candle.jpg', 'https://images.unsplash.com/photo-1603006905003-be475563bc59?auto=format&fit=crop&w=900&q=85'],
+        specs: { 'Net Weight': '220 g / 7.7 oz', 'Burn Time': 'Approx. 55 Hours' },
+        gallery: ['images/aroma-candle.jpg'],
         reviews: []
       },
       'Facial Lifting Tool': {
         category: 'Kits + Accessory', featured: false, popularity: 92, rating: 4.8,
         desc: 'Hand-carved Nephrite jade gua sha sculpted to release facial tension, contour cheekbones, and support natural lymphatic drainage.',
-        specs: { 'Material': '100% Authentic Nephrite Jade Stone', 'Dimensions': '8.5 cm × 5.5 cm', 'Included': 'Organic Linen Travel Pouch', 'Care': 'Rinse with cool water & pat dry' },
-        gallery: ['images/facial-lifting-tool.jpg', 'https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?auto=format&fit=crop&w=900&q=85'],
+        specs: { 'Material': '100% Authentic Nephrite Jade Stone', 'Dimensions': '8.5 cm × 5.5 cm' },
+        gallery: ['images/facial-lifting-tool.jpg'],
         reviews: []
       },
       'Supplements': {
         category: 'Supplements', featured: false, popularity: 90, rating: 4.7,
         desc: 'Daily bioavailable skin nutrition complex featuring wild marine collagen peptides, astaxanthin, hyaluronic acid, and zinc.',
-        specs: { 'Supply': '60 Capsules (30-Day Supply)', 'Key Nutrients': 'Marine Collagen, Astaxanthin 4mg, Zinc 15mg', 'Dietary': 'Non-GMO, Gluten-Free, Sugar-Free', 'Dosage': '2 Capsules Daily with Water' },
-        gallery: ['images/supplements.jpg', 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=900&q=85'],
+        specs: { 'Supply': '60 Capsules (30-Day Supply)', 'Dietary': 'Non-GMO, Gluten-Free, Sugar-Free' },
+        gallery: ['images/supplements.jpg'],
         reviews: []
       }
     };
@@ -380,18 +367,13 @@
       { product_id: 5, product_name: 'Hydrating Masque', category: 'Face', price: 32.00, stock: 19, unlimited_stock: 0, image: 'images/hydrating-mask.jpg' },
       { product_id: 6, product_name: 'Salt Soak', category: 'Body', price: 24.00, stock: -1, unlimited_stock: 1, image: 'images/salt.jpg' },
       { product_id: 7, product_name: 'Aroma Candle', category: 'Home', price: 42.00, stock: 15, unlimited_stock: 0, image: 'images/aroma-candle.jpg' },
-      { product_id: 8, product_name: 'Facial Lifting Tool', category: 'Kits + Accessory', price: 36.00, stock: 9, unlimited_stock: 0, image: 'images/facial-lifting-tool.jpg' },
-      { product_id: 9, product_name: 'Supplements', category: 'Supplements', price: 52.00, stock: 22, unlimited_stock: 0, image: 'images/supplements.jpg' },
-      { product_id: 10, product_name: 'Hair Spray', category: 'Hair', price: 26.00, stock: 18, unlimited_stock: 0, image: 'images/hair-spray.jpg' },
-      { product_id: 11, product_name: 'Lip Butter', category: 'Face', price: 16.00, stock: 40, unlimited_stock: 0, image: 'images/lip-butter.jpg' },
-      { product_id: 12, product_name: 'Makeup Wipe', category: 'Face', price: 18.00, stock: 30, unlimited_stock: 0, image: 'images/makeup-wipe.jpg' },
-      { product_id: 13, product_name: 'Aftershave Balm', category: 'Face', price: 29.00, stock: 14, unlimited_stock: 0, image: 'images/shave-balm.jpg' },
-      { product_id: 14, product_name: 'Shower Sponge', category: 'Body', price: 14.00, stock: 25, unlimited_stock: 0, image: 'images/shower-sponge.jpg' },
-      { product_id: 15, product_name: 'Silk Pillowcase', category: 'Home', price: 48.00, stock: 11, unlimited_stock: 0, image: 'images/silk-pillowcase.jpg' },
-      { product_id: 16, product_name: 'Sleep Mask', category: 'Home', price: 30.00, stock: 16, unlimited_stock: 0, image: 'images/sleep-mask.jpg' },
-      { product_id: 17, product_name: 'Manicure Kit', category: 'Kits + Accessory', price: 35.00, stock: 10, unlimited_stock: 0, image: 'images/manicure-kit.jpg' },
-      { product_id: 18, product_name: 'Stainless Steel Razor', category: 'Kits + Accessory', price: 39.00, stock: 13, unlimited_stock: 0, image: 'images/stainless-steel-razor.jpg' },
-      { product_id: 19, product_name: 'Tweezer', category: 'Kits + Accessory', price: 19.00, stock: 27, unlimited_stock: 0, image: 'images/tweezer.jpg' }
+      { product_id: 8, product_name: 'Facial Lifting Tool', category: 'Kits + Accessory', price: 36.00, stock: 0, unlimited_stock: 0, image: 'images/facial-lifting-tool.jpg' },
+      { product_id: 9, product_name: 'Supplements', category: 'Supplements', price: 52.00, stock: 22, unlimited_stock: 0, image: 'images/supplements.jpg' }
+    ];
+
+    const DEFAULT_PROMOS = [
+      { code: 'GLOW10', type: 'percent', value: 10, minSpend: 0, active: true, label: '10% OFF any order' },
+      { code: 'GRACE15', type: 'fixed', value: 15, minSpend: 50, active: true, label: '$15 OFF orders $50+' }
     ];
 
     let PRODUCTS = [];
@@ -410,6 +392,9 @@
       activeGalleryIndex: 0,
       detailQty: 1,
       paymentMethod: 'card',
+      editingProductId: null,
+      appliedPromoCode: '',
+      promos: JSON.parse(localStorage.getItem('gg_promos') || 'null') || DEFAULT_PROMOS,
       cart: JSON.parse(localStorage.getItem('gg_cart') || '[]'),
       user: JSON.parse(localStorage.getItem('gb_user') || 'null')
     };
@@ -430,18 +415,141 @@
       return 'Body';
     }
 
+    // ==================== 12. PROMOTIONS & DISCOUNTS LOGIC ====================
+    function savePromosState() {
+      localStorage.setItem('gg_promos', JSON.stringify(state.promos));
+      renderPromoBanner();
+    }
+
+    function renderPromoBanner() {
+      const banner = document.getElementById('promo-banner');
+      if (!banner) return;
+      const activePromos = state.promos.filter(p => p.active);
+      if (activePromos.length === 0) {
+        banner.innerHTML = 'Complimentary standard shipping on all Glow &amp; Grace orders over $60.';
+        return;
+      }
+      const highlights = activePromos.map(p =>
+        `<button onclick="copyPromoCode('${p.code}')" class="underline underline-offset-2 font-semibold text-blush hover:text-white mx-1" title="Click to copy code">${p.code}</button> (${p.label})`
+      ).join(' &nbsp;&bull;&nbsp; ');
+      banner.innerHTML = `✨ Active Offers: ${highlights} — Free shipping over $60`;
+    }
+
+    function copyPromoCode(code) {
+      state.appliedPromoCode = code;
+      if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
+      showToast(`Promo code "${code}" copied and ready for checkout!`);
+      if (state.currentView === 'cart') renderApp();
+    }
+
+    function calculateDiscount(subtotal) {
+      if (!state.appliedPromoCode) return { promo: null, discountAmount: 0 };
+      const promo = state.promos.find(p => p.active && p.code.toUpperCase() === state.appliedPromoCode.toUpperCase());
+      if (!promo) return { promo: null, discountAmount: 0 };
+      if (subtotal < Number(promo.minSpend || 0)) return { promo, discountAmount: 0, minNotMet: true };
+
+      let discountAmount = 0;
+      if (promo.type === 'percent') {
+        discountAmount = subtotal * (Number(promo.value) / 100);
+      } else {
+        discountAmount = Math.min(subtotal, Number(promo.value));
+      }
+      return { promo, discountAmount: Number(discountAmount.toFixed(2)), minNotMet: false };
+    }
+
+    function applyCheckoutPromoCode() {
+      const input = document.getElementById('checkout-promo-input');
+      if (!input) return;
+      const code = input.value.trim().toUpperCase();
+      if (!code) {
+        state.appliedPromoCode = '';
+        renderApp();
+        return;
+      }
+      const match = state.promos.find(p => p.active && p.code.toUpperCase() === code);
+      if (!match) {
+        showToast(`Invalid or expired coupon code "${code}".`);
+        return;
+      }
+      state.appliedPromoCode = match.code;
+      showToast(`Coupon "${match.code}" (${match.label}) applied!`);
+      renderApp();
+    }
+
+    function removeCheckoutPromoCode() {
+      state.appliedPromoCode = '';
+      showToast('Coupon removed.');
+      renderApp();
+    }
+
+    function handleCreatePromo(e) {
+      e.preventDefault();
+      const code = document.getElementById('promo-code-input').value.trim().toUpperCase();
+      const type = document.getElementById('promo-type-input').value;
+      const value = Number(document.getElementById('promo-value-input').value);
+      const minSpend = Number(document.getElementById('promo-min-input').value) || 0;
+
+      if (!code || value <= 0) {
+        showToast('Please enter a valid promo code and discount value.');
+        return;
+      }
+      if (state.promos.some(p => p.code.toUpperCase() === code)) {
+        showToast(`Promo code "${code}" already exists.`);
+        return;
+      }
+
+      const label = type === 'percent'
+        ? `${value}% OFF${minSpend > 0 ? ` orders $${minSpend}+` : ' any order'}`
+        : `$${value} OFF${minSpend > 0 ? ` orders $${minSpend}+` : ' any order'}`;
+
+      state.promos.unshift({ code, type, value, minSpend, active: true, label });
+      savePromosState();
+      showToast(`Discount code "${code}" created!`);
+      renderApp();
+    }
+
+    function togglePromoActive(code) {
+      const promo = state.promos.find(p => p.code === code);
+      if (promo) {
+        promo.active = !promo.active;
+        savePromosState();
+        renderApp();
+      }
+    }
+
+    function deletePromoCode(code) {
+      state.promos = state.promos.filter(p => p.code !== code);
+      if (state.appliedPromoCode === code) state.appliedPromoCode = '';
+      savePromosState();
+      showToast(`Deleted promo code "${code}".`);
+      renderApp();
+    }
+
+    // ==================== 13. PRODUCT & INVENTORY MANAGEMENT ====================
+    function getLocalProductCatalog() {
+      const saved = localStorage.getItem('gg_local_products');
+      if (saved) return JSON.parse(saved);
+      localStorage.setItem('gg_local_products', JSON.stringify(FALLBACK_PRODUCTS));
+      return FALLBACK_PRODUCTS;
+    }
+
+    function saveLocalProductCatalog(rows) {
+      localStorage.setItem('gg_local_products', JSON.stringify(rows));
+    }
+
     async function loadProductsFromBackend() {
       let rows = [];
-      if (IS_LOCALHOST) {
+      if (API_BASE_URL) {
         try {
           const res = await fetch(`${API_BASE_URL}/api/products`);
           if (!res.ok) throw new Error('API request failed');
           rows = await res.json();
+          saveLocalProductCatalog(rows);
         } catch (err) {
-          rows = FALLBACK_PRODUCTS;
+          rows = getLocalProductCatalog();
         }
       } else {
-        rows = FALLBACK_PRODUCTS;
+        rows = getLocalProductCatalog();
       }
 
       PRODUCTS = rows.map((row, index) => {
@@ -451,7 +559,7 @@
         const primaryImg = normalizeImagePath(row.image || row.image_url, slug);
 
         return {
-          id: row.product_id || row.id || (index + 1),
+          id: Number(row.product_id || row.id || (index + 1)),
           name: name,
           sku: row.sku || `GG-00${index + 1}`,
           price: Number(row.price),
@@ -465,40 +573,226 @@
           specs: meta.specs || {
             'Formulation': 'Botanical pH-Balanced Complex',
             'Skin Type': 'Suitable for All Skin Types',
-            'Cruelty-Free': '100% Vegan & Cruelty-Free',
             'SKU': row.sku || `GG-00${index + 1}`
           },
-          gallery: meta.gallery || [
-            primaryImg,
-            'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85'
-          ],
+          gallery: meta.gallery && meta.gallery[0] === primaryImg
+            ? meta.gallery
+            : [primaryImg, 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85'],
           reviews: meta.reviews ? [...meta.reviews] : [
             { author: 'Tendai M.', rating: 5, date: '2 weeks ago', comment: 'Clean ingredients, fast absorption, and gentle on sensitive skin.' }
           ]
         };
       });
 
+      renderPromoBanner();
       updateAuthUI();
       updateCartBadges();
       updateHeaderTheme();
       renderApp();
     }
 
+    function startEditingProduct(productId) {
+      state.editingProductId = productId;
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEditingProduct() {
+      state.editingProductId = null;
+      renderApp();
+    }
+
+    async function handleSaveAdminProduct(e) {
+      e.preventDefault();
+      const product_name = document.getElementById('admin-prod-name').value.trim();
+      const category = document.getElementById('admin-prod-category').value;
+      const price = Number(document.getElementById('admin-prod-price').value);
+      const stock = Number(document.getElementById('admin-prod-stock').value);
+      const image = document.getElementById('admin-prod-image').value.trim() || 'images/body-lotion.jpg';
+      const description = document.getElementById('admin-prod-desc').value.trim();
+
+      if (!product_name || isNaN(price) || price < 0) {
+        showToast('Please enter a valid product name and price.');
+        return;
+      }
+
+      const isEditing = state.editingProductId !== null;
+
+      if (API_BASE_URL) {
+        try {
+          const url = isEditing
+            ? `${API_BASE_URL}/api/products/${state.editingProductId}`
+            : `${API_BASE_URL}/api/products`;
+          const method = isEditing ? 'PUT' : 'POST';
+
+          const res = await fetch(url, {
+            method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ product_name, category, price, stock, image, description })
+          });
+          if (!res.ok) throw new Error('Server product save failed');
+        } catch (err) {
+          console.warn('Saving product to localStorage fallback:', err);
+        }
+      }
+
+      // Sync local catalog as well
+      const localRows = getLocalProductCatalog();
+      if (isEditing) {
+        const idx = localRows.findIndex(r => Number(r.product_id) === Number(state.editingProductId));
+        if (idx !== -1) {
+          localRows[idx] = {
+            ...localRows[idx],
+            product_name,
+            category,
+            price,
+            stock,
+            unlimited_stock: stock < 0 ? 1 : 0,
+            image: image.replace(/^\/+/, ''),
+            description
+          };
+        }
+        state.editingProductId = null;
+        showToast(`Updated "${product_name}" successfully.`);
+      } else {
+        const nextId = localRows.length > 0 ? Math.max(...localRows.map(r => Number(r.product_id))) + 1 : 1;
+        localRows.push({
+          product_id: nextId,
+          product_name,
+          category,
+          price,
+          stock,
+          unlimited_stock: stock < 0 ? 1 : 0,
+          image: image.replace(/^\/+/, ''),
+          description
+        });
+        showToast(`Added "${product_name}" to inventory!`);
+      }
+      saveLocalProductCatalog(localRows);
+      await loadProductsFromBackend();
+    }
+
+    async function handleQuickStockUpdate(productId) {
+      const input = document.getElementById(`stock-input-${productId}`);
+      if (!input) return;
+      const newStock = Number(input.value);
+      if (isNaN(newStock)) return;
+
+      const prod = PRODUCTS.find(p => p.id === productId);
+      if (!prod) return;
+
+      if (API_BASE_URL) {
+        try {
+          await fetch(`${API_BASE_URL}/api/products/${productId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              product_name: prod.name,
+              description: prod.desc,
+              price: prod.price,
+              image: prod.gallery[0],
+              stock: newStock
+            })
+          });
+        } catch (err) {}
+      }
+
+      const localRows = getLocalProductCatalog();
+      const idx = localRows.findIndex(r => Number(r.product_id) === Number(productId));
+      if (idx !== -1) {
+        localRows[idx].stock = newStock;
+        localRows[idx].unlimited_stock = newStock < 0 ? 1 : 0;
+        saveLocalProductCatalog(localRows);
+      }
+
+      showToast(`Stock for "${prod.name}" updated to ${newStock < 0 ? 'Unlimited' : newStock}.`);
+      await loadProductsFromBackend();
+    }
+
+    async function handleDeleteAdminProduct(productId) {
+      const prod = PRODUCTS.find(p => p.id === productId);
+      if (!prod) return;
+
+      if (API_BASE_URL) {
+        try {
+          const res = await fetch(`${API_BASE_URL}/api/products/${productId}`, { method: 'DELETE' });
+          if (!res.ok) {
+            const data = await res.json();
+            showToast(data.error || 'Could not delete product from MySQL.');
+          }
+        } catch (err) {}
+      }
+
+      const localRows = getLocalProductCatalog().filter(r => Number(r.product_id) !== Number(productId));
+      saveLocalProductCatalog(localRows);
+      state.cart = state.cart.filter(item => item.productId !== productId);
+      saveCartState();
+      showToast(`Deleted "${prod.name}" from store.`);
+      await loadProductsFromBackend();
+    }
+
+    // ==================== 10. ORDER TRACKING & STATUS SIMULATION ====================
     async function loadOrdersFromBackend() {
-      if (IS_LOCALHOST) {
+      const statusOverrides = JSON.parse(localStorage.getItem('gg_order_statuses') || '{}');
+      let fetched = [];
+
+      if (API_BASE_URL) {
         try {
           const res = await fetch(`${API_BASE_URL}/api/orders`);
           if (!res.ok) throw new Error('Failed to load orders');
-          ORDERS = await res.json();
+          fetched = await res.json();
         } catch (err) {
-          ORDERS = JSON.parse(localStorage.getItem('gg_orders') || '[]');
+          fetched = JSON.parse(localStorage.getItem('gg_orders') || '[]');
         }
       } else {
-        ORDERS = JSON.parse(localStorage.getItem('gg_orders') || '[]');
+        fetched = JSON.parse(localStorage.getItem('gg_orders') || '[]');
       }
+
+      ORDERS = fetched.map(o => ({
+        ...o,
+        status: statusOverrides[o.order_id] || o.status || 'Processing'
+      }));
+
       if (state.currentView === 'orders') renderApp();
     }
 
+    async function simulateNextOrderStatus(orderId) {
+      const order = ORDERS.find(o => Number(o.order_id) === Number(orderId));
+      if (!order) return;
+
+      const flow = ['Processing', 'Dispatched', 'Delivered'];
+      const currentIdx = flow.indexOf(order.status || 'Processing');
+      const nextStatus = flow[(currentIdx + 1) % flow.length];
+
+      // Persist in localStorage overrides
+      const statusOverrides = JSON.parse(localStorage.getItem('gg_order_statuses') || '{}');
+      statusOverrides[orderId] = nextStatus;
+      localStorage.setItem('gg_order_statuses', JSON.stringify(statusOverrides));
+
+      // Also update local gg_orders if present
+      const localOrders = JSON.parse(localStorage.getItem('gg_orders') || '[]');
+      const lIdx = localOrders.findIndex(o => Number(o.order_id) === Number(orderId));
+      if (lIdx !== -1) {
+        localOrders[lIdx].status = nextStatus;
+        localStorage.setItem('gg_orders', JSON.stringify(localOrders));
+      }
+
+      if (API_BASE_URL) {
+        try {
+          await fetch(`${API_BASE_URL}/api/orders/${orderId}/status`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: nextStatus })
+          });
+        } catch (err) {}
+      }
+
+      order.status = nextStatus;
+      showToast(`Order #${orderId} status updated to: ${nextStatus}`);
+      renderApp();
+    }
+
+    // ==================== UTILITIES, CART & PRODUCT DETAILS ====================
     function formatMoney(amount) {
       return '$' + Number(amount).toFixed(2);
     }
@@ -554,11 +848,9 @@
         return;
       }
 
-      if (existing) {
-        existing.qty = newQty;
-      } else {
-        state.cart.push({ productId, qty });
-      }
+      if (existing) existing.qty = newQty;
+      else state.cart.push({ productId, qty });
+
       saveCartState();
       showToast(`Added ${qty} × ${prod.name} to your cart`);
     }
@@ -602,9 +894,7 @@
       state.activeGalleryIndex = index;
       const mainImg = document.getElementById('detail-main-image');
       const prod = PRODUCTS.find(p => p.id === state.activeProductId);
-      if (mainImg && prod && prod.gallery[index]) {
-        mainImg.src = prod.gallery[index];
-      }
+      if (mainImg && prod && prod.gallery[index]) mainImg.src = prod.gallery[index];
       document.querySelectorAll('.detail-thumb-btn').forEach((btn, idx) => {
         if (idx === index) btn.classList.add('ring-2', 'ring-ink');
         else btn.classList.remove('ring-2', 'ring-ink');
@@ -802,7 +1092,7 @@
       }
     }
 
-    // ==================== 7. CUSTOMER REGISTRATION, LOGIN & PASSWORD VISIBILITY ====================
+    // ==================== 7. CUSTOMER REGISTRATION & LOGIN ====================
     function togglePasswordVisibility(inputId, btnEl) {
       const input = document.getElementById(inputId);
       if (!input) return;
@@ -892,9 +1182,7 @@
     function loginWithLocalStore(email, password) {
       const savedUsers = JSON.parse(localStorage.getItem('gg_users') || '[]');
       const match = savedUsers.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === password);
-      if (!match) {
-        throw new Error('Incorrect email or password. (Tip: Click "Create Account" to register first.)');
-      }
+      if (!match) throw new Error('Incorrect email or password.');
       return { user_id: match.user_id, username: match.username, full_name: match.full_name, email: match.email };
     }
 
@@ -903,13 +1191,7 @@
       if (savedUsers.some(u => u.email.toLowerCase() === email.toLowerCase())) {
         throw new Error('An account with this email already exists.');
       }
-      const newUser = {
-        user_id: Date.now(),
-        username: full_name,
-        full_name,
-        email,
-        password
-      };
+      const newUser = { user_id: Date.now(), username: full_name, full_name, email, password };
       savedUsers.push(newUser);
       localStorage.setItem('gg_users', JSON.stringify(savedUsers));
       return { user_id: newUser.user_id, username: newUser.username, full_name: newUser.full_name, email: newUser.email };
@@ -935,7 +1217,7 @@
 
       try {
         let userObj = null;
-        if (IS_LOCALHOST) {
+        if (API_BASE_URL) {
           try {
             const res = await fetch(`${API_BASE_URL}/api/users/login`, {
               method: 'POST',
@@ -946,11 +1228,8 @@
             if (!res.ok) throw new Error(data.error || 'Incorrect email or password.');
             userObj = data.user;
           } catch (netErr) {
-            if (netErr.message === 'Failed to fetch') {
-              userObj = loginWithLocalStore(email, password);
-            } else {
-              throw netErr;
-            }
+            if (netErr.message === 'Failed to fetch') userObj = loginWithLocalStore(email, password);
+            else throw netErr;
           }
         } else {
           userObj = loginWithLocalStore(email, password);
@@ -994,7 +1273,7 @@
 
       try {
         let userObj = null;
-        if (IS_LOCALHOST) {
+        if (API_BASE_URL) {
           try {
             const res = await fetch(`${API_BASE_URL}/api/users/register`, {
               method: 'POST',
@@ -1005,11 +1284,8 @@
             if (!res.ok) throw new Error(data.error || 'Registration failed.');
             userObj = data.user;
           } catch (netErr) {
-            if (netErr.message === 'Failed to fetch') {
-              userObj = registerWithLocalStore(full_name, email, password);
-            } else {
-              throw netErr;
-            }
+            if (netErr.message === 'Failed to fetch') userObj = registerWithLocalStore(full_name, email, password);
+            else throw netErr;
           }
         } else {
           userObj = registerWithLocalStore(full_name, email, password);
@@ -1057,11 +1333,8 @@
 
     function formatExpiryInput(input) {
       const digits = input.value.replace(/\D/g, '').slice(0, 4);
-      if (digits.length >= 3) {
-        input.value = digits.slice(0, 2) + '/' + digits.slice(2);
-      } else {
-        input.value = digits;
-      }
+      if (digits.length >= 3) input.value = digits.slice(0, 2) + '/' + digits.slice(2);
+      else input.value = digits;
     }
 
     function saveOrderLocally(orderPayload, detailedItems) {
@@ -1073,10 +1346,21 @@
         email: orderPayload.email,
         delivery_address: orderPayload.delivery_address,
         total_amount: Number(orderPayload.total_amount).toFixed(2),
+        status: 'Processing',
         items: detailedItems
       };
       existingOrders.unshift(newOrder);
       localStorage.setItem('gg_orders', JSON.stringify(existingOrders));
+
+      // Also deduct stock in local catalog
+      const localRows = getLocalProductCatalog();
+      for (const item of detailedItems) {
+        const idx = localRows.findIndex(r => Number(r.product_id) === Number(item.product_id));
+        if (idx !== -1 && Number(localRows[idx].stock) > 0) {
+          localRows[idx].stock = Math.max(0, Number(localRows[idx].stock) - item.quantity);
+        }
+      }
+      saveLocalProductCatalog(localRows);
       return nextId;
     }
 
@@ -1160,8 +1444,10 @@
         };
       });
       const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
-      const shipping = subtotal < 60 ? 5.00 : 0;
-      const total_amount = subtotal + shipping;
+      const { promo, discountAmount } = calculateDiscount(subtotal);
+      const discountedSubtotal = Math.max(0, subtotal - discountAmount);
+      const shipping = discountedSubtotal < 60 ? 5.00 : 0;
+      const total_amount = discountedSubtotal + shipping;
       const fullDeliveryAddress = `${streetAddress}, ${city}${customerPhone ? ' (Tel: ' + customerPhone + ')' : ''}`;
 
       const orderPayload = {
@@ -1174,7 +1460,7 @@
       };
 
       let orderIdDisplay = '';
-      if (IS_LOCALHOST) {
+      if (API_BASE_URL) {
         try {
           const res = await fetch(`${API_BASE_URL}/api/orders`, {
             method: 'POST',
@@ -1212,7 +1498,7 @@
         </div>
         <div class="flex justify-between py-1 border-b border-ink/10">
           <span class="text-ink/60">Order Number</span>
-          <strong class="text-ink">${orderIdDisplay}</strong>
+          <strong class="text-ink">${orderIdDisplay} (Status: Processing)</strong>
         </div>
         <div class="flex justify-between py-1 border-b border-ink/10">
           <span class="text-ink/60">Customer</span>
@@ -1226,6 +1512,12 @@
           <span class="text-ink/60">Payment Method</span>
           <span class="text-ink font-medium">${paymentSummaryLabel}</span>
         </div>
+        ${discountAmount > 0 ? `
+          <div class="flex justify-between py-1 border-b border-ink/10 text-emerald-900">
+            <span>Promo Discount (${promo.code})</span>
+            <span>-${formatMoney(discountAmount)}</span>
+          </div>
+        ` : ''}
         <div class="flex justify-between py-1 border-b border-ink/10">
           <span class="text-ink/60">Date &amp; Time</span>
           <span class="text-ink">${timestamp}</span>
@@ -1236,6 +1528,7 @@
         </div>
       `;
 
+      state.appliedPromoCode = '';
       const modal = document.getElementById('checkout-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -1276,7 +1569,7 @@
         header.classList.add('bg-cream/95');
       }
 
-      ['home', 'shop', 'learn', 'journal', 'orders'].forEach(nav => {
+      ['home', 'shop', 'learn', 'journal', 'orders', 'admin'].forEach(nav => {
         const el = document.getElementById('nav-' + nav);
         if (el) {
           if (state.currentView === nav || (nav === 'shop' && state.currentView === 'product')) {
@@ -1782,7 +2075,7 @@
       `;
     }
 
-    // ==================== 6, 8 & 9. SHOPPING CART, CHECKOUT & PAYMENT SYSTEMS ====================
+    // ==================== 6, 8, 9 & 12. SHOPPING CART, COUPONS, CHECKOUT & PAYMENT ====================
     function renderCartView() {
       const cartDetails = state.cart.map(item => {
         const product = PRODUCTS.find(p => p.id === item.productId);
@@ -1790,8 +2083,10 @@
       }).filter(entry => entry.product);
 
       const subtotal = cartDetails.reduce((sum, entry) => sum + (entry.product.price * entry.qty), 0);
-      const shipping = subtotal > 0 && subtotal < 60 ? 5.00 : 0;
-      const grandTotal = subtotal + shipping;
+      const { promo, discountAmount, minNotMet } = calculateDiscount(subtotal);
+      const discountedSubtotal = Math.max(0, subtotal - discountAmount);
+      const shipping = discountedSubtotal > 0 && discountedSubtotal < 60 ? 5.00 : 0;
+      const grandTotal = discountedSubtotal + shipping;
       const userDisplay = state.user ? (state.user.full_name || state.user.username || '') : '';
 
       return `
@@ -1833,9 +2128,9 @@
 
                         <div class="flex items-center justify-between sm:justify-end space-x-5">
                           <div class="flex items-center border border-ink/25 bg-white">
-                            <button onclick="updateCartItemQty(${product.id}, -1)" class="px-2.5 py-1 text-ink/70 hover:text-ink" aria-label="Decrease quantity">&minus;</button>
+                            <button onclick="updateCartItemQty(${product.id}, -1)" class="px-2.5 py-1 text-ink/70 hover:text-ink">&minus;</button>
                             <span class="px-2.5 text-xs font-semibold">${qty}</span>
-                            <button onclick="updateCartItemQty(${product.id}, 1)" class="px-2.5 py-1 text-ink/70 hover:text-ink" aria-label="Increase quantity">&plus;</button>
+                            <button onclick="updateCartItemQty(${product.id}, 1)" class="px-2.5 py-1 text-ink/70 hover:text-ink">&plus;</button>
                           </div>
 
                           <div class="flex items-center space-x-3">
@@ -1847,15 +2142,49 @@
                     `).join('')}
                   </div>
 
+                  <!-- 12. PROMO CODE & ORDER SUMMARY -->
                   <div class="bg-cream border border-ink/15 p-6 sm:p-8">
-                    <h2 class="font-serif text-2xl text-ink mb-4">Order Summary</h2>
+                    <h2 class="font-serif text-2xl text-ink mb-4">Order Summary &amp; Promo Code</h2>
+
+                    <!-- Apply Coupon Code Form -->
+                    <div class="mb-5 pb-5 border-b border-ink/15">
+                      <label for="checkout-promo-input" class="block text-xs uppercase tracking-wider text-ink/70 mb-1.5">Discount / Coupon Code</label>
+                      <div class="flex gap-2">
+                        <input
+                          type="text"
+                          id="checkout-promo-input"
+                          value="${state.appliedPromoCode}"
+                          placeholder="e.g., GLOW10 or GRACE15"
+                          class="flex-1 bg-white px-3.5 py-2.5 text-sm uppercase font-mono border border-ink/25 focus:border-ink focus:outline-none"
+                        />
+                        <button type="button" onclick="applyCheckoutPromoCode()" class="bg-ink text-cream px-5 py-2.5 text-xs uppercase tracking-wider hover:bg-espresso transition-colors">
+                          Apply
+                        </button>
+                      </div>
+                      ${promo && !minNotMet ? `
+                        <div class="mt-2.5 flex items-center justify-between bg-emerald-900/10 border border-emerald-800/20 text-emerald-900 text-xs px-3 py-2">
+                          <span>Coupon <strong>${promo.code}</strong> applied (${promo.label})</span>
+                          <button type="button" onclick="removeCheckoutPromoCode()" class="underline font-medium">Remove</button>
+                        </div>
+                      ` : ''}
+                      ${promo && minNotMet ? `
+                        <p class="mt-2 text-xs text-amber-800">Add ${formatMoney(promo.minSpend - subtotal)} more to use <strong>${promo.code}</strong> (${promo.label}).</p>
+                      ` : ''}
+                    </div>
+
                     <div class="space-y-2.5 text-sm">
                       <div class="flex justify-between text-ink/75">
                         <span>Items Subtotal</span>
                         <span>${formatMoney(subtotal)}</span>
                       </div>
+                      ${discountAmount > 0 ? `
+                        <div class="flex justify-between text-emerald-900 font-medium">
+                          <span>Discount (${promo.code})</span>
+                          <span>-${formatMoney(discountAmount)}</span>
+                        </div>
+                      ` : ''}
                       <div class="flex justify-between text-ink/75">
-                        <span>Delivery Fee ${subtotal >= 60 ? '(Free over $60)' : ''}</span>
+                        <span>Delivery Fee ${discountedSubtotal >= 60 ? '(Free over $60)' : ''}</span>
                         <span>${shipping === 0 ? 'Free' : formatMoney(shipping)}</span>
                       </div>
                       <div class="flex justify-between text-lg font-semibold text-ink pt-3 border-t border-ink/15">
@@ -1985,7 +2314,297 @@
       `;
     }
 
-    // ==================== LEARN, JOURNAL & ORDERS VIEWS ====================
+    // ==================== 10. ORDERS & LIVE TRACKING VIEW ====================
+    function renderOrdersView() {
+      const steps = ['Processing', 'Dispatched', 'Delivered'];
+
+      return `
+        <div class="view-transition bg-cream pt-10 sm:pt-16 pb-24 px-5 sm:px-10 lg:px-14">
+          <div class="max-w-[1200px] mx-auto">
+            <div class="border-b border-ink/20 pb-6 mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <p class="text-xs uppercase tracking-[0.2em] text-ink/60 mb-2">Live Order Tracking</p>
+                <h1 class="font-serif text-3xl sm:text-4xl text-ink">Order History &amp; Delivery Status</h1>
+              </div>
+              <button onclick="loadOrdersFromBackend()" class="text-xs uppercase tracking-wider border border-ink/40 px-4 py-2 hover:bg-ink hover:text-cream transition-colors self-start sm:self-auto">
+                Refresh Orders
+              </button>
+            </div>
+
+            ${ORDERS.length === 0 ? `
+              <div class="bg-blush/40 p-12 text-center border border-ink/10">
+                <p class="text-base font-light text-ink/80 mb-6">No orders found yet. Place an order to test live tracking.</p>
+                <button onclick="navigateTo('shop')" class="editorial-link">Start Shopping</button>
+              </div>
+            ` : `
+              <div class="space-y-6">
+                ${ORDERS.map(order => {
+                  const status = order.status || 'Processing';
+                  const activeStepIdx = Math.max(0, steps.indexOf(status));
+                  const statusBadgeColor = status === 'Delivered'
+                    ? 'bg-emerald-900/15 text-emerald-900 border-emerald-800/30'
+                    : status === 'Dispatched'
+                      ? 'bg-amber-900/15 text-amber-900 border-amber-800/30'
+                      : 'bg-blush text-ink border-ink/20';
+
+                  const lineItems = (order.items || []).map(i =>
+                    `<li class="flex justify-between text-sm py-1.5 border-b border-ink/10 last:border-none">
+                       <span>${i.product_name} &times; ${i.quantity}</span>
+                       <span>${formatMoney(Number(i.unit_price || i.price || 0) * i.quantity)}</span>
+                     </li>`
+                  ).join('');
+
+                  return `
+                    <div class="bg-white border border-ink/15 p-6 sm:p-8">
+                      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 mb-5 border-b border-ink/15">
+                        <div>
+                          <div class="flex flex-wrap items-center gap-2.5 mb-1.5">
+                            <span class="text-xs uppercase tracking-widest bg-ink text-cream px-2.5 py-1 font-medium">
+                              Order #${order.order_id}
+                            </span>
+                            <span class="text-xs font-semibold px-3 py-1 border ${statusBadgeColor}">
+                              Status: ${status}
+                            </span>
+                          </div>
+                          <p class="text-xs text-ink/70">${order.customer_name || 'Customer'} &bull; ${order.delivery_address || ''}</p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-3">
+                          <button
+                            onclick="simulateNextOrderStatus(${order.order_id})"
+                            class="border border-ink text-ink px-4 py-2 text-xs uppercase tracking-wider hover:bg-ink hover:text-cream transition-colors"
+                          >
+                            Simulate Next Status &rarr;
+                          </button>
+                          <div class="text-base font-semibold text-ink">
+                            Total: ${formatMoney(order.total_amount)}
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- 3-Stage Order Tracking Progress Stepper -->
+                      <div class="grid grid-cols-3 gap-2 mb-5">
+                        ${steps.map((stepName, idx) => {
+                          const completed = idx <= activeStepIdx;
+                          return `
+                            <div class="p-2.5 border text-center text-xs ${completed ? 'bg-blush/55 border-ink text-ink font-semibold' : 'bg-cream/40 border-ink/15 text-ink/45'}">
+                              ${idx + 1}. ${stepName} ${completed ? '&#10003;' : ''}
+                            </div>
+                          `;
+                        }).join('')}
+                      </div>
+
+                      ${lineItems ? `<ul class="space-y-1 text-ink/85">${lineItems}</ul>` : '<p class="text-xs text-ink/60">Completed checkout record</p>'}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 12 & 13. ADMIN INVENTORY & PROMOTIONS DASHBOARD ====================
+    function renderAdminView() {
+      const outOfStockItems = PRODUCTS.filter(p => !p.unlimited_stock && p.stock === 0);
+      const lowStockItems = PRODUCTS.filter(p => !p.unlimited_stock && p.stock > 0 && p.stock <= 5);
+      const editingProd = state.editingProductId ? PRODUCTS.find(p => p.id === state.editingProductId) : null;
+
+      return `
+        <div class="view-transition bg-cream pt-8 sm:pt-12 pb-24 px-5 sm:px-10 lg:px-14">
+          <div class="max-w-[1400px] mx-auto space-y-10">
+            <div class="border-b border-ink/20 pb-6">
+              <p class="text-xs uppercase tracking-[0.2em] text-ink/60 mb-1">Store Operations &amp; Merchandising</p>
+              <h1 class="font-serif text-3xl sm:text-4xl text-ink">Admin Inventory &amp; Promotions Manager</h1>
+            </div>
+
+            <!-- Out-of-Stock & Low-Stock Notification Banner -->
+            ${(outOfStockItems.length > 0 || lowStockItems.length > 0) ? `
+              <div class="bg-red-50 border border-red-300 p-5 text-xs space-y-1.5">
+                <p class="font-semibold text-red-900 uppercase tracking-wider">Inventory Stock Alerts</p>
+                ${outOfStockItems.length > 0 ? `<p class="text-red-800"><strong>Out of Stock (${outOfStockItems.length}):</strong> ${outOfStockItems.map(p => p.name).join(', ')}</p>` : ''}
+                ${lowStockItems.length > 0 ? `<p class="text-amber-900"><strong>Low Stock Warning (${lowStockItems.length}):</strong> ${lowStockItems.map(p => `${p.name} (${p.stock} left)`).join(', ')}</p>` : ''}
+              </div>
+            ` : ''}
+
+            <!-- SECTION 13: ADD / EDIT PRODUCT & MANAGE STOCK -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              <!-- Add / Edit Product Form -->
+              <div class="lg:col-span-4 bg-white border border-ink/15 p-6 sm:p-7">
+                <h2 class="font-serif text-2xl text-ink mb-1">
+                  ${editingProd ? `Edit: ${editingProd.name}` : 'Add New Product'}
+                </h2>
+                <p class="text-xs text-ink/65 mb-5">
+                  ${editingProd ? 'Update product details, price, or stock level below.' : 'Create a new product listing in the catalogue.'}
+                </p>
+
+                <form onsubmit="handleSaveAdminProduct(event)" class="space-y-3.5">
+                  <div>
+                    <label class="block text-xs uppercase tracking-wider text-ink/70 mb-1">Product Name *</label>
+                    <input type="text" id="admin-prod-name" required value="${editingProd ? editingProd.name : ''}" placeholder="e.g., Rosehip Facial Oil" class="w-full bg-cream/50 px-3.5 py-2.5 text-sm border border-ink/20 focus:border-ink focus:outline-none" />
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-xs uppercase tracking-wider text-ink/70 mb-1">Category</label>
+                      <select id="admin-prod-category" class="w-full bg-cream/50 px-3 py-2.5 text-sm border border-ink/20 focus:border-ink focus:outline-none">
+                        ${['Face', 'Body', 'Hair', 'Home', 'Kits + Accessory', 'Supplements'].map(cat =>
+                          `<option value="${cat}" ${editingProd && editingProd.category === cat ? 'selected' : ''}>${cat}</option>`
+                        ).join('')}
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-xs uppercase tracking-wider text-ink/70 mb-1">Price ($) *</label>
+                      <input type="number" step="0.01" min="0" id="admin-prod-price" required value="${editingProd ? editingProd.price : ''}" placeholder="35.00" class="w-full bg-cream/50 px-3.5 py-2.5 text-sm border border-ink/20 focus:border-ink focus:outline-none" />
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-xs uppercase tracking-wider text-ink/70 mb-1">Stock Qty *</label>
+                      <input type="number" min="-1" id="admin-prod-stock" required value="${editingProd ? editingProd.stock : '20'}" class="w-full bg-cream/50 px-3.5 py-2.5 text-sm border border-ink/20 focus:border-ink focus:outline-none" />
+                    </div>
+                    <div>
+                      <label class="block text-xs uppercase tracking-wider text-ink/70 mb-1">Image Path</label>
+                      <input type="text" id="admin-prod-image" value="${editingProd ? editingProd.gallery[0] : 'images/body-lotion.jpg'}" placeholder="images/body-wash.jpg" class="w-full bg-cream/50 px-3.5 py-2.5 text-sm border border-ink/20 focus:border-ink focus:outline-none" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="block text-xs uppercase tracking-wider text-ink/70 mb-1">Description</label>
+                    <textarea id="admin-prod-desc" rows="2" placeholder="Botanical active ingredients and benefits..." class="w-full bg-cream/50 px-3.5 py-2.5 text-sm border border-ink/20 focus:border-ink focus:outline-none">${editingProd ? editingProd.desc : ''}</textarea>
+                  </div>
+
+                  <div class="flex gap-2 pt-2">
+                    <button type="submit" class="flex-1 bg-ink text-cream py-3 text-xs uppercase tracking-widest hover:bg-espresso transition-colors">
+                      ${editingProd ? 'Save Changes' : '+ Add Product'}
+                    </button>
+                    ${editingProd ? `
+                      <button type="button" onclick="cancelEditingProduct()" class="px-4 py-3 border border-ink/30 text-xs uppercase tracking-wider hover:border-ink">
+                        Cancel
+                      </button>
+                    ` : ''}
+                  </div>
+                </form>
+              </div>
+
+              <!-- Live Inventory Table -->
+              <div class="lg:col-span-8 bg-white border border-ink/15 p-6 sm:p-7 overflow-x-auto">
+                <h2 class="font-serif text-2xl text-ink mb-4">Product Catalogue &amp; Stock Control (${PRODUCTS.length})</h2>
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="border-b border-ink/20 text-[11px] uppercase tracking-wider text-ink/60">
+                      <th class="py-3 pr-3">Product</th>
+                      <th class="py-3 px-3">Price</th>
+                      <th class="py-3 px-3">Status</th>
+                      <th class="py-3 px-3">Update Stock</th>
+                      <th class="py-3 pl-3 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-ink/10">
+                    ${PRODUCTS.map(prod => {
+                      const avail = getAvailabilityInfo(prod);
+                      return `
+                        <tr>
+                          <td class="py-3.5 pr-3">
+                            <div class="font-medium text-ink">${prod.name}</div>
+                            <div class="text-[11px] text-ink/55">${prod.category}</div>
+                          </td>
+                          <td class="py-3.5 px-3 font-medium">${formatMoney(prod.price)}</td>
+                          <td class="py-3.5 px-3">
+                            <span class="text-[11px] px-2 py-0.5 border ${avail.badgeClass}">${avail.label}</span>
+                          </td>
+                          <td class="py-3.5 px-3">
+                            <div class="flex items-center space-x-1.5">
+                              <input
+                                type="number"
+                                id="stock-input-${prod.id}"
+                                value="${prod.stock}"
+                                min="-1"
+                                class="w-16 bg-cream/60 border border-ink/25 px-2 py-1 text-xs"
+                              />
+                              <button
+                                type="button"
+                                onclick="handleQuickStockUpdate(${prod.id})"
+                                class="bg-blush hover:bg-ink hover:text-cream text-ink px-2.5 py-1 text-[11px] font-medium transition-colors"
+                              >
+                                Save
+                              </button>
+                            </div>
+                          </td>
+                          <td class="py-3.5 pl-3 text-right space-x-2 whitespace-nowrap">
+                            <button onclick="startEditingProduct(${prod.id})" class="text-xs underline underline-offset-4 text-ink hover:opacity-65">Edit</button>
+                            <button onclick="handleDeleteAdminProduct(${prod.id})" class="text-xs text-red-800 hover:underline">Delete</button>
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- SECTION 12: PROMOTIONS & DISCOUNT CODES MANAGER -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-6 border-t border-ink/20">
+              <div class="lg:col-span-4 bg-blush/45 border border-ink/15 p-6 sm:p-7">
+                <h2 class="font-serif text-2xl text-ink mb-1">Create Discount Code</h2>
+                <p class="text-xs text-ink/70 mb-5">Generate promotional coupon codes for customers to apply at checkout.</p>
+
+                <form onsubmit="handleCreatePromo(event)" class="space-y-3.5">
+                  <div>
+                    <label class="block text-xs uppercase tracking-wider text-ink/70 mb-1">Coupon Code *</label>
+                    <input type="text" id="promo-code-input" required placeholder="e.g., WELCOME20" class="w-full bg-white px-3.5 py-2.5 text-sm uppercase font-mono border border-ink/20 focus:border-ink focus:outline-none" />
+                  </div>
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-xs uppercase tracking-wider text-ink/70 mb-1">Discount Type</label>
+                      <select id="promo-type-input" class="w-full bg-white px-3 py-2.5 text-sm border border-ink/20 focus:border-ink focus:outline-none">
+                        <option value="percent">Percentage (%)</option>
+                        <option value="fixed">Fixed Amount ($)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-xs uppercase tracking-wider text-ink/70 mb-1">Value *</label>
+                      <input type="number" min="1" step="0.01" id="promo-value-input" required placeholder="20" class="w-full bg-white px-3.5 py-2.5 text-sm border border-ink/20 focus:border-ink focus:outline-none" />
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs uppercase tracking-wider text-ink/70 mb-1">Minimum Order Spend ($)</label>
+                    <input type="number" min="0" step="1" id="promo-min-input" value="0" class="w-full bg-white px-3.5 py-2.5 text-sm border border-ink/20 focus:border-ink focus:outline-none" />
+                  </div>
+                  <button type="submit" class="w-full bg-ink text-cream py-3 text-xs uppercase tracking-widest hover:bg-espresso transition-colors">
+                    + Create Coupon Code
+                  </button>
+                </form>
+              </div>
+
+              <div class="lg:col-span-8 bg-white border border-ink/15 p-6 sm:p-7">
+                <h2 class="font-serif text-2xl text-ink mb-4">Active &amp; Saved Discount Codes</h2>
+                <div class="space-y-3">
+                  ${state.promos.map(p => `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border border-ink/15 bg-cream/35">
+                      <div>
+                        <span class="font-mono font-bold text-sm bg-ink text-cream px-2.5 py-1 mr-2">${p.code}</span>
+                        <span class="text-sm text-ink font-medium">${p.label}</span>
+                        <span class="ml-2 text-xs ${p.active ? 'text-emerald-800' : 'text-ink/50'}">(${p.active ? 'Active' : 'Paused'})</span>
+                      </div>
+                      <div class="flex items-center space-x-3 text-xs">
+                        <button onclick="copyPromoCode('${p.code}')" class="underline text-ink">Copy</button>
+                        <button onclick="togglePromoActive('${p.code}')" class="underline text-ink/75">${p.active ? 'Pause' : 'Activate'}</button>
+                        <button onclick="deletePromoCode('${p.code}')" class="text-red-800 hover:underline">Delete</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== LEARN & JOURNAL VIEWS ====================
     function renderLearnView() {
       return `
         <div class="view-transition bg-cream pt-10 sm:pt-16 pb-24 px-5 sm:px-10 lg:px-14">
@@ -2031,59 +2650,6 @@
       `;
     }
 
-    function renderOrdersView() {
-      return `
-        <div class="view-transition bg-cream pt-10 sm:pt-16 pb-24 px-5 sm:px-10 lg:px-14">
-          <div class="max-w-[1200px] mx-auto">
-            <div class="border-b border-ink/20 pb-6 mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div>
-                <p class="text-xs uppercase tracking-[0.2em] text-ink/60 mb-2">${IS_LOCALHOST ? 'MySQL Live Records' : 'Saved Order Records'}</p>
-                <h1 class="font-serif text-3xl sm:text-4xl text-ink">Order History</h1>
-              </div>
-              <button onclick="loadOrdersFromBackend()" class="text-xs uppercase tracking-wider border border-ink/40 px-4 py-2 hover:bg-ink hover:text-cream transition-colors self-start sm:self-auto">
-                Refresh Orders
-              </button>
-            </div>
-
-            ${ORDERS.length === 0 ? `
-              <div class="bg-blush/40 p-12 text-center border border-ink/10">
-                <p class="text-base font-light text-ink/80 mb-6">No orders found yet.</p>
-                <button onclick="navigateTo('shop')" class="editorial-link">Start Shopping</button>
-              </div>
-            ` : `
-              <div class="space-y-6">
-                ${ORDERS.map(order => {
-                  const lineItems = (order.items || []).map(i =>
-                    `<li class="flex justify-between text-sm py-1.5 border-b border-ink/10 last:border-none">
-                       <span>${i.product_name} &times; ${i.quantity}</span>
-                       <span>${formatMoney(Number(i.unit_price || i.price || 0) * i.quantity)}</span>
-                     </li>`
-                  ).join('');
-
-                  return `
-                    <div class="bg-white border border-ink/15 p-6 sm:p-8">
-                      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-ink/15">
-                        <div>
-                          <span class="text-xs uppercase tracking-widest bg-blush px-2.5 py-1 text-ink font-medium mr-3">
-                            Order #${order.order_id}
-                          </span>
-                          <span class="text-xs text-ink/70">${order.customer_name || 'Customer'} &bull; ${order.delivery_address || ''}</span>
-                        </div>
-                        <div class="text-base font-semibold text-ink">
-                          Total: ${formatMoney(order.total_amount)}
-                        </div>
-                      </div>
-                      ${lineItems ? `<ul class="space-y-1 text-ink/85">${lineItems}</ul>` : '<p class="text-xs text-ink/60">Completed checkout record</p>'}
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            `}
-          </div>
-        </div>
-      `;
-    }
-
     function renderApp() {
       const root = document.getElementById('app-root');
       if (!root) return;
@@ -2095,6 +2661,7 @@
         case 'learn': root.innerHTML = renderLearnView(); break;
         case 'journal': root.innerHTML = renderJournalView(); break;
         case 'orders': root.innerHTML = renderOrdersView(); break;
+        case 'admin': root.innerHTML = renderAdminView(); break;
         case 'home':
         default: root.innerHTML = renderHomeView(); break;
       }

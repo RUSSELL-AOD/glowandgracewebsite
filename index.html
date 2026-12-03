@@ -773,21 +773,49 @@
       await loadProductsFromBackend();
     }
 
-    // ==================== 10. ORDER TRACKING & STATUS SIMULATION ====================
+    // ==================== 10. ORDER TRACKING & USER-ONLY FILTERING ====================
     async function loadOrdersFromBackend() {
+      // Do not load or expose orders if nobody is signed in
+      if (!state.user) {
+        ORDERS = [];
+        if (state.currentView === 'orders') renderApp();
+        return;
+      }
+
       const statusOverrides = JSON.parse(localStorage.getItem('gg_order_statuses') || '{}');
+      const adminActive = isAdminUser();
+      const activeUserId = state.user.user_id || state.user.id || '';
+      const activeEmail = state.user.email || '';
       let fetched = [];
 
       if (API_BASE_URL) {
         try {
-          const res = await fetch(`${API_BASE_URL}/api/orders`);
-          if (!res.ok) throw new Error('Failed to load orders');
+          const url = adminActive
+            ? `${API_BASE_URL}/api/orders`
+            : `${API_BASE_URL}/api/orders?user_id=${encodeURIComponent(activeUserId)}&email=${encodeURIComponent(activeEmail)}`;
+
+          const res = await fetch(url, {
+            headers: adminActive ? getAdminHeaders() : { 'Content-Type': 'application/json' }
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
           fetched = await res.json();
         } catch (err) {
+          console.error('Backend /api/orders fetch error:', err);
+          showToast('Could not reach backend server on port 3000. Make sure node backend/server.js is running.');
           fetched = JSON.parse(localStorage.getItem('gg_orders') || '[]');
         }
       } else {
         fetched = JSON.parse(localStorage.getItem('gg_orders') || '[]');
+      }
+
+      // Strictly filter fallback/local records to the signed-in customer
+      if (!adminActive) {
+        const userEmail = activeEmail.trim().toLowerCase();
+        const userIdNum = activeUserId ? Number(activeUserId) : null;
+        fetched = fetched.filter(o =>
+          (userIdNum && Number(o.user_id) === userIdNum) ||
+          ((o.email || '').trim().toLowerCase() === userEmail)
+        );
       }
 
       ORDERS = fetched.map(o => ({
@@ -1178,7 +1206,6 @@
       const mobileAdminNav = document.getElementById('mobile-nav-admin');
       const adminActive = isAdminUser();
 
-      // Toggle Admin Panel visibility based on user role
       if (desktopAdminNav) desktopAdminNav.classList.toggle('hidden', !adminActive);
       if (mobileAdminNav) mobileAdminNav.classList.toggle('hidden', !adminActive);
 
@@ -1213,6 +1240,7 @@
     function logoutUser() {
       const wasAdmin = isAdminUser();
       state.user = null;
+      ORDERS = [];
       localStorage.removeItem('gb_user');
       updateAuthUI();
       showToast('You have been logged out.');
@@ -1260,7 +1288,6 @@
     }
 
     function loginWithLocalStore(email, password) {
-      // Built-in Store Admin account check
       if (email.toLowerCase() === DEFAULT_ADMIN_EMAIL && password === DEFAULT_ADMIN_PASS) {
         return {
           user_id: 1,
@@ -1358,7 +1385,8 @@
           navigateTo('admin');
         } else {
           showToast(`Welcome back, ${userObj.full_name || userObj.username}!`);
-          renderApp();
+          if (state.currentView === 'orders') await loadOrdersFromBackend();
+          else renderApp();
         }
       } catch (err) {
         errEl.textContent = err.message;
@@ -1415,7 +1443,8 @@
         updateAuthUI();
         closeLoginModal();
         showToast(`Customer account created! Welcome, ${state.user.full_name || state.user.username}.`);
-        renderApp();
+        if (state.currentView === 'orders') await loadOrdersFromBackend();
+        else renderApp();
       } catch (err) {
         errEl.textContent = err.message;
         errEl.classList.remove('hidden');
@@ -1461,10 +1490,12 @@
       const nextId = existingOrders.length > 0 ? Math.max(...existingOrders.map(o => Number(o.order_id) || 1000)) + 1 : 1001;
       const newOrder = {
         order_id: nextId,
+        user_id: orderPayload.user_id || null,
         customer_name: orderPayload.customer_name,
         email: orderPayload.email,
         delivery_address: orderPayload.delivery_address,
         total_amount: Number(orderPayload.total_amount).toFixed(2),
+        order_date: new Date().toISOString(),
         status: 'Processing',
         items: detailedItems
       };
@@ -1569,7 +1600,7 @@
       const fullDeliveryAddress = `${streetAddress}, ${city}${customerPhone ? ' (Tel: ' + customerPhone + ')' : ''}`;
 
       const orderPayload = {
-        user_id: state.user ? state.user.user_id : null,
+        user_id: state.user ? (state.user.user_id || state.user.id || null) : null,
         customer_name: customerName,
         email: customerEmail,
         delivery_address: fullDeliveryAddress,
@@ -2430,17 +2461,45 @@
       `;
     }
 
-    // ==================== 10. ORDERS & LIVE TRACKING VIEW (ROLE-AWARE) ====================
+    // ==================== 10. ORDERS & LIVE TRACKING VIEW (USER-ONLY) ====================
     function renderOrdersView() {
+      // Require login before displaying personal order history
+      if (!state.user) {
+        return `
+          <div class="view-transition bg-cream py-24 px-5">
+            <div class="max-w-lg mx-auto bg-white border border-ink/15 p-10 text-center space-y-4">
+              <span class="inline-block text-xs uppercase tracking-widest bg-blush text-ink px-3 py-1 font-medium">
+                Account Required
+              </span>
+              <h1 class="font-serif text-3xl text-ink">Sign In to View Your Orders</h1>
+              <p class="text-sm text-ink/70 leading-relaxed">
+                Please sign in to your Glow &amp; Grace account to view your personal order history and track active deliveries.
+              </p>
+              <div class="pt-3 flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="openLoginModal()" class="bg-ink text-cream px-6 py-3 text-xs uppercase tracking-widest hover:bg-espresso transition-colors">
+                  Sign In / Register
+                </button>
+                <button onclick="navigateTo('shop')" class="border border-ink text-ink px-6 py-3 text-xs uppercase tracking-widest hover:bg-ink hover:text-cream transition-colors">
+                  Browse Shop
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
       const steps = ['Processing', 'Dispatched', 'Delivered'];
       const adminActive = isAdminUser();
+      const activeUserId = state.user.user_id || state.user.id || null;
+      const userEmail = (state.user.email || '').trim().toLowerCase();
 
-      // Customers see their own orders (by email); Admins see all store orders
-      let visibleOrders = ORDERS;
-      if (!adminActive && state.user && state.user.email) {
-        const myOrders = ORDERS.filter(o => (o.email || '').toLowerCase() === state.user.email.toLowerCase());
-        if (myOrders.length > 0) visibleOrders = myOrders;
-      }
+      // Strictly show only the signed-in user's orders (unless Admin)
+      const visibleOrders = adminActive
+        ? ORDERS
+        : ORDERS.filter(o =>
+            (activeUserId && Number(o.user_id) === Number(activeUserId)) ||
+            ((o.email || '').trim().toLowerCase() === userEmail)
+          );
 
       return `
         <div class="view-transition bg-cream pt-10 sm:pt-16 pb-24 px-5 sm:px-10 lg:px-14">
@@ -2448,10 +2507,10 @@
             <div class="border-b border-ink/20 pb-6 mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
                 <p class="text-xs uppercase tracking-[0.2em] text-ink/60 mb-2">
-                  ${adminActive ? 'Administrator Order Dispatch Console' : 'Customer Delivery Tracking'}
+                  ${adminActive ? 'Administrator Order Dispatch Console' : `Signed in as ${state.user.email} (User ID: ${activeUserId || 'N/A'})`}
                 </p>
                 <h1 class="font-serif text-3xl sm:text-4xl text-ink">
-                  ${adminActive ? 'All Store Orders & Dispatch Control' : 'Order History & Delivery Status'}
+                  ${adminActive ? 'All Store Orders & Dispatch Control' : 'My Order History & Delivery Status'}
                 </h1>
               </div>
               <button onclick="loadOrdersFromBackend()" class="text-xs uppercase tracking-wider border border-ink/40 px-4 py-2 hover:bg-ink hover:text-cream transition-colors self-start sm:self-auto">
@@ -2461,7 +2520,10 @@
 
             ${visibleOrders.length === 0 ? `
               <div class="bg-blush/40 p-12 text-center border border-ink/10">
-                <p class="text-base font-light text-ink/80 mb-6">No orders found yet. Place an order to test live tracking.</p>
+                <p class="font-serif text-2xl text-ink mb-2">No orders found for your account</p>
+                <p class="text-sm text-ink/75 mb-6">
+                  Orders placed using <strong>${state.user.email}</strong> will appear here with live delivery tracking.
+                </p>
                 <button onclick="navigateTo('shop')" class="editorial-link">Start Shopping</button>
               </div>
             ` : `
@@ -2469,6 +2531,7 @@
                 ${visibleOrders.map(order => {
                   const status = order.status || 'Processing';
                   const activeStepIdx = Math.max(0, steps.indexOf(status));
+                  const formattedDate = order.order_date ? new Date(order.order_date).toLocaleString() : '';
                   const statusBadgeColor = status === 'Delivered'
                     ? 'bg-emerald-900/15 text-emerald-900 border-emerald-800/30'
                     : status === 'Dispatched'
@@ -2477,7 +2540,7 @@
 
                   const lineItems = (order.items || []).map(i =>
                     `<li class="flex justify-between text-sm py-1.5 border-b border-ink/10 last:border-none">
-                       <span>${i.product_name} &times; ${i.quantity}</span>
+                       <span>${i.product_name || 'Product'} &times; ${i.quantity}</span>
                        <span>${formatMoney(Number(i.unit_price || i.price || 0) * i.quantity)}</span>
                      </li>`
                   ).join('');
@@ -2493,6 +2556,7 @@
                             <span class="text-xs font-semibold px-3 py-1 border ${statusBadgeColor}">
                               Status: ${status}
                             </span>
+                            ${formattedDate ? `<span class="text-xs text-ink/55">${formattedDate}</span>` : ''}
                           </div>
                           <p class="text-xs text-ink/70">${order.customer_name || 'Customer'} &bull; ${order.delivery_address || ''}</p>
                         </div>
@@ -2536,7 +2600,6 @@
 
     // ==================== 12 & 13. PROTECTED ADMIN DASHBOARD VIEW ====================
     function renderAdminView() {
-      // Block unauthorized users from accessing Admin controls
       if (!isAdminUser()) {
         return `
           <div class="view-transition bg-cream py-24 px-5">

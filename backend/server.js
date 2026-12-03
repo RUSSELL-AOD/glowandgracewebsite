@@ -6,11 +6,29 @@ const bcrypt = require('bcryptjs');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// 1. Middleware (MUST come before all routes)
+// 1. CORS & JSON Middleware (Allows GitHub Pages & localhost access)
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', '*');
+  res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  if (req.method === 'OPTIONS') return res.sendStatus(200);
+  next();
+});
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '../public')));
 
-// 2. GET /api/products — Retrieve all products from MySQL
+// Ensure orders table has a status column for Section 10 Order Tracking
+(async () => {
+  try {
+    await db.query("ALTER TABLE orders ADD COLUMN status VARCHAR(32) DEFAULT 'Processing'");
+  } catch (err) {
+    // Ignore if column already exists (ER_DUP_FIELDNAME)
+  }
+})();
+
+// ==================== PRODUCTS & INVENTORY ROUTES (SECTION 13) ====================
+
+// GET /api/products — Retrieve all products
 app.get('/api/products', async (req, res) => {
   try {
     const [products] = await db.query(
@@ -22,11 +40,85 @@ app.get('/api/products', async (req, res) => {
     res.json(products);
   } catch (error) {
     console.error('Product retrieval error:', error.message);
-    res.status(500).json({ message: 'Unable to retrieve products' });
+    res.status(500).json({ error: 'Unable to retrieve products' });
   }
 });
 
-// 3. POST /api/users/register — Matches users(user_id, username, email, password)
+// POST /api/products — Add a new product to MySQL
+app.post('/api/products', async (req, res) => {
+  const { product_name, description, price, image, stock } = req.body;
+  if (!product_name || price === undefined) {
+    return res.status(400).json({ error: 'Product name and price are required.' });
+  }
+
+  const sku = 'GG-' + Date.now().toString().slice(-5);
+  const numericStock = Number(stock) >= 0 ? Number(stock) : 0;
+  const imgPath = (image || 'images/body-lotion.jpg').replace(/^\/+/, '');
+
+  try {
+    const [result] = await db.query(
+      `INSERT INTO products (product_name, sku, description, price, image, stock, unlimited_stock)
+       VALUES (?, ?, ?, ?, ?, ?, 0)`,
+      [product_name, sku, description || '', Number(price).toFixed(2), imgPath, numericStock]
+    );
+    res.status(201).json({
+      message: 'Product added successfully.',
+      product: {
+        product_id: result.insertId,
+        product_name,
+        sku,
+        description: description || '',
+        price: Number(price),
+        image: imgPath,
+        stock: numericStock,
+        unlimited_stock: 0
+      }
+    });
+  } catch (err) {
+    console.error('Add product error:', err);
+    res.status(500).json({ error: 'Failed to add product to database.' });
+  }
+});
+
+// PUT /api/products/:id — Edit product details and stock quantity
+app.put('/api/products/:id', async (req, res) => {
+  const productId = Number(req.params.id);
+  const { product_name, description, price, image, stock } = req.body;
+
+  try {
+    const imgPath = image ? image.replace(/^\/+/, '') : 'images/body-lotion.jpg';
+    const numericStock = Number(stock);
+
+    await db.query(
+      `UPDATE products
+       SET product_name = ?, description = ?, price = ?, image = ?, stock = ?,
+           unlimited_stock = CASE WHEN ? < 0 THEN 1 ELSE 0 END
+       WHERE product_id = ?`,
+      [product_name, description || '', Number(price).toFixed(2), imgPath, numericStock, numericStock, productId]
+    );
+
+    res.json({ message: 'Product updated successfully.' });
+  } catch (err) {
+    console.error('Update product error:', err);
+    res.status(500).json({ error: 'Failed to update product.' });
+  }
+});
+
+// DELETE /api/products/:id — Delete a product
+app.delete('/api/products/:id', async (req, res) => {
+  const productId = Number(req.params.id);
+  try {
+    await db.query('DELETE FROM products WHERE product_id = ?', [productId]);
+    res.json({ message: 'Product deleted successfully.' });
+  } catch (err) {
+    console.error('Delete product error:', err);
+    res.status(400).json({ error: 'Cannot delete product referenced by existing orders.' });
+  }
+});
+
+// ==================== CUSTOMER AUTH ROUTES (SECTION 7) ====================
+
+// POST /api/users/register — Matches users(user_id, username, email, password)
 app.post('/api/users/register', async (req, res) => {
   const { full_name, username, email, password } = req.body;
   const finalUsername = username || full_name;
@@ -59,7 +151,7 @@ app.post('/api/users/register', async (req, res) => {
   }
 });
 
-// 4. POST /api/users/login — Matches users(user_id, username, email, password)
+// POST /api/users/login — Matches users(user_id, username, email, password)
 app.post('/api/users/login', async (req, res) => {
   const { email, password } = req.body;
   if (!email || !password) {
@@ -93,9 +185,11 @@ app.post('/api/users/login', async (req, res) => {
   }
 });
 
-// 5. POST /api/orders — Save order & deduct stock (supports unlimited stock & guest checkout)
+// ==================== ORDERS & TRACKING ROUTES (SECTIONS 8, 9, 10, 12) ====================
+
+// POST /api/orders — Save order (supports promo discounts) & deduct stock
 app.post('/api/orders', async (req, res) => {
-  const { user_id, customer_name, customer_email, email, shipping_address, delivery_address, items } = req.body;
+  const { user_id, customer_name, customer_email, email, shipping_address, delivery_address, total_amount: clientTotal, items } = req.body;
 
   const finalEmail = email || customer_email || 'guest@glowandbeauty.com';
   const finalAddress = delivery_address || shipping_address || 'Standard Delivery';
@@ -109,7 +203,7 @@ app.post('/api/orders', async (req, res) => {
   try {
     await connection.beginTransaction();
 
-    let total_amount = 0;
+    let calculatedSubtotal = 0;
     const verifiedItems = [];
 
     for (const item of items) {
@@ -126,7 +220,7 @@ app.post('/api/orders', async (req, res) => {
         throw new Error(`Insufficient stock for ${product.product_name}.`);
       }
 
-      total_amount += Number(product.price) * item.quantity;
+      calculatedSubtotal += Number(product.price) * item.quantity;
       verifiedItems.push({
         product_id: product.product_id,
         quantity: item.quantity,
@@ -141,6 +235,8 @@ app.post('/api/orders', async (req, res) => {
       }
     }
 
+    const finalTotal = clientTotal !== undefined ? Number(clientTotal) : calculatedSubtotal;
+
     let validUserId = null;
     if (user_id) {
       const [userRows] = await connection.query('SELECT user_id FROM users WHERE user_id = ?', [user_id]);
@@ -148,8 +244,8 @@ app.post('/api/orders', async (req, res) => {
     }
 
     const [orderResult] = await connection.query(
-      'INSERT INTO orders (user_id, customer_name, email, delivery_address, total_amount) VALUES (?, ?, ?, ?, ?)',
-      [validUserId, finalName, finalEmail, finalAddress, total_amount.toFixed(2)]
+      "INSERT INTO orders (user_id, customer_name, email, delivery_address, total_amount, status) VALUES (?, ?, ?, ?, ?, 'Processing')",
+      [validUserId, finalName, finalEmail, finalAddress, finalTotal.toFixed(2)]
     );
 
     const orderId = orderResult.insertId;
@@ -165,7 +261,8 @@ app.post('/api/orders', async (req, res) => {
     res.status(201).json({
       message: 'Order placed successfully!',
       order_id: orderId,
-      total_amount: total_amount.toFixed(2)
+      status: 'Processing',
+      total_amount: finalTotal.toFixed(2)
     });
   } catch (err) {
     await connection.rollback();
@@ -176,7 +273,7 @@ app.post('/api/orders', async (req, res) => {
   }
 });
 
-// 6. GET /api/orders — Retrieve order history with line items
+// GET /api/orders — Retrieve order history with status and line items
 app.get('/api/orders', async (req, res) => {
   try {
     const [orders] = await db.query('SELECT * FROM orders ORDER BY order_id DESC');
@@ -194,6 +291,7 @@ app.get('/api/orders', async (req, res) => {
 
     const detailedOrders = orders.map(order => ({
       ...order,
+      status: order.status || 'Processing',
       items: itemsByOrder[order.order_id] || []
     }));
 
@@ -204,7 +302,24 @@ app.get('/api/orders', async (req, res) => {
   }
 });
 
-// 7. Start server
+// PATCH /api/orders/:id/status — Simulate Processing -> Dispatched -> Delivered
+app.patch('/api/orders/:id/status', async (req, res) => {
+  const orderId = Number(req.params.id);
+  const { status } = req.body;
+  const allowed = ['Processing', 'Dispatched', 'Delivered'];
+  if (!allowed.includes(status)) {
+    return res.status(400).json({ error: 'Invalid order status.' });
+  }
+
+  try {
+    await db.query('UPDATE orders SET status = ? WHERE order_id = ?', [status, orderId]);
+    res.json({ message: `Order #${orderId} updated to ${status}.`, status });
+  } catch (err) {
+    console.error('Status update error:', err);
+    res.status(500).json({ error: 'Failed to update order status.' });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`glow_and_beauty server running at http://localhost:${PORT}`);
 });

@@ -6,29 +6,55 @@ const bcrypt = require('bcryptjs');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// 1. CORS & JSON Middleware (Allows GitHub Pages & localhost access)
+// 1. CORS & JSON Middleware
 app.use((req, res, next) => {
   res.header('Access-Control-Allow-Origin', '*');
   res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
-  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-user-role');
   if (req.method === 'OPTIONS') return res.sendStatus(200);
   next();
 });
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '../public')));
 
-// Ensure orders table has a status column for Section 10 Order Tracking
+// 2. Auto-configure status & role columns and seed default Admin user
 (async () => {
   try {
     await db.query("ALTER TABLE orders ADD COLUMN status VARCHAR(32) DEFAULT 'Processing'");
   } catch (err) {
-    // Ignore if column already exists (ER_DUP_FIELDNAME)
+    // Column already exists
+  }
+  try {
+    await db.query("ALTER TABLE users ADD COLUMN role VARCHAR(20) DEFAULT 'customer'");
+  } catch (err) {
+    // Column already exists
+  }
+  try {
+    const [admins] = await db.query("SELECT user_id FROM users WHERE email = 'admin@glowandgrace.com'");
+    if (admins.length === 0) {
+      const hashed = await bcrypt.hash('Admin123!', 10);
+      await db.query(
+        "INSERT INTO users (username, email, password, role) VALUES ('Store Admin', 'admin@glowandgrace.com', ?, 'admin')",
+        [hashed]
+      );
+      console.log('Seeded Admin account -> admin@glowandgrace.com / Admin123!');
+    }
+  } catch (err) {
+    console.error('Admin seed warning:', err.message);
   }
 })();
 
-// ==================== PRODUCTS & INVENTORY ROUTES (SECTION 13) ====================
+// Middleware to protect Admin-only routes
+function requireAdmin(req, res, next) {
+  if (req.headers['x-user-role'] !== 'admin') {
+    return res.status(403).json({ error: 'Access denied: Administrator privileges required.' });
+  }
+  next();
+}
 
-// GET /api/products — Retrieve all products
+// ==================== PRODUCTS & INVENTORY ROUTES (ADMIN PROTECTED) ====================
+
+// GET /api/products — Public catalogue
 app.get('/api/products', async (req, res) => {
   try {
     const [products] = await db.query(
@@ -44,8 +70,8 @@ app.get('/api/products', async (req, res) => {
   }
 });
 
-// POST /api/products — Add a new product to MySQL
-app.post('/api/products', async (req, res) => {
+// POST /api/products — Admin only: Add a new product
+app.post('/api/products', requireAdmin, async (req, res) => {
   const { product_name, description, price, image, stock } = req.body;
   if (!product_name || price === undefined) {
     return res.status(400).json({ error: 'Product name and price are required.' });
@@ -80,8 +106,8 @@ app.post('/api/products', async (req, res) => {
   }
 });
 
-// PUT /api/products/:id — Edit product details and stock quantity
-app.put('/api/products/:id', async (req, res) => {
+// PUT /api/products/:id — Admin only: Edit product details and stock quantity
+app.put('/api/products/:id', requireAdmin, async (req, res) => {
   const productId = Number(req.params.id);
   const { product_name, description, price, image, stock } = req.body;
 
@@ -104,8 +130,8 @@ app.put('/api/products/:id', async (req, res) => {
   }
 });
 
-// DELETE /api/products/:id — Delete a product
-app.delete('/api/products/:id', async (req, res) => {
+// DELETE /api/products/:id — Admin only: Delete a product
+app.delete('/api/products/:id', requireAdmin, async (req, res) => {
   const productId = Number(req.params.id);
   try {
     await db.query('DELETE FROM products WHERE product_id = ?', [productId]);
@@ -116,9 +142,9 @@ app.delete('/api/products/:id', async (req, res) => {
   }
 });
 
-// ==================== CUSTOMER AUTH ROUTES (SECTION 7) ====================
+// ==================== CUSTOMER & ADMIN AUTH ROUTES ====================
 
-// POST /api/users/register — Matches users(user_id, username, email, password)
+// POST /api/users/register — Creates standard 'customer' accounts
 app.post('/api/users/register', async (req, res) => {
   const { full_name, username, email, password } = req.body;
   const finalUsername = username || full_name;
@@ -130,7 +156,7 @@ app.post('/api/users/register', async (req, res) => {
   try {
     const hashedPassword = await bcrypt.hash(password, 10);
     const [result] = await db.query(
-      'INSERT INTO users (username, email, password) VALUES (?, ?, ?)',
+      "INSERT INTO users (username, email, password, role) VALUES (?, ?, ?, 'customer')",
       [finalUsername, email, hashedPassword]
     );
     res.status(201).json({
@@ -139,7 +165,8 @@ app.post('/api/users/register', async (req, res) => {
         user_id: result.insertId,
         username: finalUsername,
         full_name: finalUsername,
-        email
+        email,
+        role: 'customer'
       }
     });
   } catch (err) {
@@ -151,7 +178,7 @@ app.post('/api/users/register', async (req, res) => {
   }
 });
 
-// POST /api/users/login — Matches users(user_id, username, email, password)
+// POST /api/users/login — Authenticates both Customers and Admins
 app.post('/api/users/login', async (req, res) => {
   const { email, password } = req.body;
   if (!email || !password) {
@@ -170,13 +197,16 @@ app.post('/api/users/login', async (req, res) => {
       return res.status(401).json({ error: 'Incorrect email or password.' });
     }
 
+    const role = user.role || (user.email.toLowerCase() === 'admin@glowandgrace.com' ? 'admin' : 'customer');
+
     res.json({
       message: 'Login successful.',
       user: {
         user_id: user.user_id,
         username: user.username,
         full_name: user.username,
-        email: user.email
+        email: user.email,
+        role
       }
     });
   } catch (err) {
@@ -185,9 +215,9 @@ app.post('/api/users/login', async (req, res) => {
   }
 });
 
-// ==================== ORDERS & TRACKING ROUTES (SECTIONS 8, 9, 10, 12) ====================
+// ==================== ORDERS & TRACKING ROUTES ====================
 
-// POST /api/orders — Save order (supports promo discounts) & deduct stock
+// POST /api/orders — Customer checkout & stock deduction
 app.post('/api/orders', async (req, res) => {
   const { user_id, customer_name, customer_email, email, shipping_address, delivery_address, total_amount: clientTotal, items } = req.body;
 
@@ -273,7 +303,7 @@ app.post('/api/orders', async (req, res) => {
   }
 });
 
-// GET /api/orders — Retrieve order history with status and line items
+// GET /api/orders — Retrieve orders
 app.get('/api/orders', async (req, res) => {
   try {
     const [orders] = await db.query('SELECT * FROM orders ORDER BY order_id DESC');
@@ -302,8 +332,8 @@ app.get('/api/orders', async (req, res) => {
   }
 });
 
-// PATCH /api/orders/:id/status — Simulate Processing -> Dispatched -> Delivered
-app.patch('/api/orders/:id/status', async (req, res) => {
+// PATCH /api/orders/:id/status — Admin only: Simulate Processing -> Dispatched -> Delivered
+app.patch('/api/orders/:id/status', requireAdmin, async (req, res) => {
   const orderId = Number(req.params.id);
   const { status } = req.body;
   const allowed = ['Processing', 'Dispatched', 'Delivered'];
